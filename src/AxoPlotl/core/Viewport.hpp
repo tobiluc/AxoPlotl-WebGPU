@@ -12,7 +12,7 @@ namespace AxoPlotl::internal
 
 class Viewport
 {
-    friend class Application;
+    friend class AxoPlotl::Application;
 public:
     Viewport(Application* _app);
     ~Viewport();

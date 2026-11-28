@@ -16,7 +16,7 @@ namespace AxoPlotl::internal
 
 class Scene
 {
-    friend class Application;
+    friend class AxoPlotl::Application;
 
 protected:
     void init(Application* _app);

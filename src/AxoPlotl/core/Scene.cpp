@@ -47,6 +47,9 @@ std::shared_ptr<OpenVolumeMeshObject> Scene::add_mesh(const std::filesystem::pat
 
 void Scene::update(float _dt)
 {
+    if (app_->viewport().hovered()) {
+        camera_.process_input(_dt);
+    }
     camera_.update(_dt);
 
     // Update Scene Objects

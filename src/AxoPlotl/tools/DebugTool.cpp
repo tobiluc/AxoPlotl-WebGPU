@@ -12,12 +12,12 @@
 namespace AxoPlotl::DebugTool
 {
 
-void draw_ui()
+void draw_ui(Application* _app)
 {
     if (ImGui::CollapsingHeader("Performance"))
     {
         ImGui::Text("%f MB", AxoPlotl::memory_usage_mb());
-        ImGui::Text("%f/%f FPS", app().ticks_per_second(), app().fixed_ticks_per_second());
+        ImGui::Text("%f/%f FPS", _app->ticks_per_second(), _app->fixed_ticks_per_second());
         ImGui::Text("Draw Frames %d", internal::n_draw_frames());
     }
 
@@ -25,10 +25,10 @@ void draw_ui()
     {
         if (ImGui::BeginMenu("Add")) {
             if (ImGui::MenuItem("Add Mesh with Inf and NaN Properties")) {
-                AxoPlotl::app().scene().add_object<OpenVolumeMeshObject>(mesh_with_nan_and_inf_props());
+                _app->scene().add_object<OpenVolumeMeshObject>(mesh_with_nan_and_inf_props());
             }
             if (ImGui::MenuItem("Add empty Mesh")) {
-                AxoPlotl::app().scene().add_object<OpenVolumeMeshObject>(VolMesh());
+                _app->scene().add_object<OpenVolumeMeshObject>(VolMesh());
             }
             ImGui::EndMenu();
         }
@@ -43,8 +43,8 @@ void draw_ui()
 
     if (ImGui::CollapsingHeader("Picking Texture"))
     {
-        AxoPlotl::app().render_picking_texture_ui();
-        const auto& p = AxoPlotl::app().picked_pixel();
+        _app->render_picking_texture_ui();
+        const auto& p = _app->picked_pixel();
         ImGui::Text("Entity: (%u, %u, %u)", p.entity.object_id, p.entity.entity_type, p.entity.entity_index);
         ImGui::Text("Pos: (%f, %f, %f)", p.position.x, p.position.y, p.position.z);
         ImGui::Text("NDC: (%f, %f, %f)", p.ndc.x, p.ndc.y, p.ndc.z);

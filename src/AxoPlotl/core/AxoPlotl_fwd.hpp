@@ -5,7 +5,6 @@ namespace AxoPlotl
 
 namespace internal
 {
-class Application;
 class Scene;
 class Camera;
 class PickConfig;
@@ -24,6 +23,7 @@ class Matrix3x3Renderer;
 class ColorMap;
 }
 
+class Application;
 class ObjectBase;
 class OpenVolumeMeshObject;
 }

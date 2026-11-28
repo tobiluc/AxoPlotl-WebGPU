@@ -1,23 +1,22 @@
 #define WEBGPU_CPP_IMPLEMENTATION
-#include "AxoPlotl/AxoPlotl.hpp"
-#include <AxoPlotl/tools/tools.hpp>
+#include <AxoPlotl/AxoPlotl.hpp>
 
 int main()
 {
-    if (!AxoPlotl::app().init()) {
-      std::cerr << "Failed to initialize AxoPlotl" << std::endl;
-      return 1;
-    }
+    AxoPlotl::Application axoplotl;
 
-    AxoPlotl::app().inspector_callback() = {[&]()
-    {
+    AxoPlotl::Config cfg{};
+    cfg.inspector_callback = {[&]() {
         if (ImGui::BeginTabBar("")) {
-            AxoPlotl::gui::draw_tools_tab_items_ui();
+            AxoPlotl::gui::draw_tools_tab_items_ui(&axoplotl);
             ImGui::EndTabBar();
         }
     }};
-
-    AxoPlotl::app().run();
+    if (!axoplotl.init(cfg)) {
+      std::cerr << "Failed to initialize AxoPlotl" << std::endl;
+      return 1;
+    }
+    axoplotl.run();
 
     return 0;
 }

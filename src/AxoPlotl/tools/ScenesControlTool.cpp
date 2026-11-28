@@ -12,13 +12,13 @@ namespace AxoPlotl::ScenesControlTool
 
 static int target_index = -1;
 
-void draw_ui()
+void draw_ui(Application* _app)
 {
     if (ImGui::BeginTabBar("Scenes")) {
-        const uint32_t app_target_index = app().selected_scene_index();
+        const uint32_t app_target_index = _app->selected_scene_index();
         const bool switch_requested = target_index != app_target_index;
-        for (uint32_t i = 0; i < app().num_scenes(); ++i) {
-            auto scene = app().scene(i);
+        for (uint32_t i = 0; i < _app->num_scenes(); ++i) {
+            auto scene = _app->scene(i);
             if (!scene) {continue;}
 
             uintptr_t scene_id = reinterpret_cast<uintptr_t>(scene);
@@ -33,7 +33,7 @@ void draw_ui()
             if (ImGui::BeginTabItem(tab_label.c_str(), nullptr, flags))
             {
                 if (!switch_requested || i == app_target_index) {
-                    app().set_scene(i);
+                    _app->set_scene(i);
                 }
 
                 // Name Edit
@@ -59,9 +59,9 @@ void draw_ui()
                 }
 
                 // Delete Scene Button
-                if (app().num_scenes() > 1lu) {
+                if (_app->num_scenes() > 1lu) {
                     if (ImGui::Button(ICON_FA_TRASH)) {
-                        app().delete_scene(i);
+                        _app->delete_scene(i);
                         ImGui::EndTabItem();
                         ImGui::PopID();
                         break;
@@ -73,11 +73,11 @@ void draw_ui()
 
             ImGui::PopID();
         }
-        target_index = app().selected_scene_index();
+        target_index = _app->selected_scene_index();
 
         // Add a Scene Button
         if (ImGui::TabItemButton(ICON_FA_PLUS, ImGuiTabItemFlags_Trailing)) {
-            app().add_scene("New Scene");
+            _app->add_scene("New Scene");
         }
         ImGui::SetItemTooltip("Add Scene");
 

@@ -17,7 +17,7 @@ static int info_object_id_ = -1;
 static int settings_object_id_ = -1;
 static int properties_object_id_ = -1;
 
-void draw_ui()
+void draw_ui(Application* _app)
 {
     // Add new Object
     if (ImGui::BeginMenu("Add Object")) {
@@ -30,13 +30,13 @@ void draw_ui()
                     config);
             }
         if (ImGui::MenuItem("Spherical Harmonics")) {
-            app().scene().add_object<SHObject>();
+            _app->scene().add_object<SHObject>();
         }
         if (ImGui::MenuItem("Tetrahedron")) {
-            app().scene().add_object<TetObject>();
+            _app->scene().add_object<TetObject>();
         }
         if (ImGui::MenuItem("Segment")) {
-            app().scene().add_object<SegmentObject>();
+            _app->scene().add_object<SegmentObject>();
         }
         ImGui::EndMenu(); //!Add Object
     }
@@ -44,7 +44,7 @@ void draw_ui()
     if (ImGuiFileDialog::Instance()->Display("LoadMeshDialogKey")) {
         if (ImGuiFileDialog::Instance()->IsOk()) { // action if OK
             std::filesystem::path filepath = ImGuiFileDialog::Instance()->GetFilePathName();
-            app().scene().add_mesh(filepath);
+            _app->scene().add_mesh(filepath);
         }
         ImGuiFileDialog::Instance()->Close();
     }
@@ -52,12 +52,12 @@ void draw_ui()
     using ConstObj = const std::shared_ptr<ObjectBase>&;
 
     // Set Object ids to invalid if objects were deleted
-    if (!AxoPlotl::app().scene().get_object(info_object_id_)) {info_object_id_ = -1;}
-    if (!AxoPlotl::app().scene().get_object(settings_object_id_)) {settings_object_id_ = -1;}
+    if (!_app->scene().get_object(info_object_id_)) {info_object_id_ = -1;}
+    if (!_app->scene().get_object(settings_object_id_)) {settings_object_id_ = -1;}
 
     // For Convenience, we can apply things to all objects at once
-    auto objects = app().scene().get_objects();
-    auto target_objects = app().scene().get_target_objects();
+    auto objects = _app->scene().get_objects();
+    auto target_objects = _app->scene().get_target_objects();
     const bool has_objects = !objects.empty();
     if (has_objects && ImGui::BeginMenu("Selection"))
     {
@@ -146,7 +146,7 @@ void draw_ui()
 
         // Name
         if (ImGui::Selectable(obj->name().c_str())) {
-            AxoPlotl::app().scene().zoom_to_box(obj->bounding_box());
+            _app->scene().zoom_to_box(obj->bounding_box());
             obj->visible() = true;
         }
         ImGui::SetItemTooltip("Zoom to Object");
@@ -155,7 +155,7 @@ void draw_ui()
         if (info_object_id_ >= 0
             && ImGui::BeginPopup("popup_object_info"))
         {
-            AxoPlotl::app().scene().get_object(info_object_id_)->draw_info_ui();
+            _app->scene().get_object(info_object_id_)->draw_info_ui();
             ImGui::EndPopup();
         }
 
@@ -163,7 +163,7 @@ void draw_ui()
         if (settings_object_id_ >= 0
             && ImGui::BeginPopup("popup_object_settings"))
         {
-            AxoPlotl::app().scene().get_object(settings_object_id_)->draw_settings_ui();
+            _app->scene().get_object(settings_object_id_)->draw_settings_ui();
             ImGui::SeparatorText("Danger Zone");
             if (ImGui::Button(ICON_FA_TRASH)) {
                 obj->deleted() = true;
@@ -200,14 +200,14 @@ void draw_ui()
 
     // Property Visualization
     const char* selected_name = "None";
-    for (const auto& obj : AxoPlotl::app().scene().get_objects()) {
+    for (const auto& obj : _app->scene().get_objects()) {
         if (obj->id() == properties_object_id_) {
             selected_name = obj->name().c_str();
             break;
         }
     }
     if (ImGui::BeginCombo(ICON_FA_SLIDERS, selected_name)) {
-        for (const auto& obj : AxoPlotl::app().scene().get_objects()) {
+        for (const auto& obj : _app->scene().get_objects()) {
             ImGui::PushID(obj->id());
 
             const bool selected = (properties_object_id_ == obj->id());
@@ -225,7 +225,7 @@ void draw_ui()
         ImGui::EndCombo();
     }
 
-    if (auto propObj = AxoPlotl::app().scene().get_object(properties_object_id_)) {
+    if (auto propObj = _app->scene().get_object(properties_object_id_)) {
         // ImGui::SeparatorText(("Properties of "+propObj->name()).c_str());
         propObj->draw_selected_ui();
     } else {

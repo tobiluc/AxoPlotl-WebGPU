@@ -8,6 +8,6 @@
 namespace AxoPlotl::gui
 {
 
-void draw_tools_tab_items_ui();
+void draw_tools_tab_items_ui(Application* _app);
 
 }

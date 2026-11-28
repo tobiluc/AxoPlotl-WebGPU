@@ -21,10 +21,10 @@ static Input input_;
 static std::unordered_map<int,Input> objects_;
 static int selected_id_ = -1;
 
-void draw_ui()
+void draw_ui(Application* _app)
 {
     if (ImGui::BeginMenu("Modify")) {
-        for (auto& obj : AxoPlotl::app().scene().get_objects()) {
+        for (auto& obj : _app->scene().get_objects()) {
             if (objects_.contains(obj->id())) {
                 ImGui::PushID(obj->id());
                 if (ImGui::MenuItem(obj->name().c_str())) {
@@ -38,7 +38,7 @@ void draw_ui()
     }
 
     if (selected_id_ >= 0 && objects_.contains(selected_id_)) {
-        ImGui::SeparatorText(AxoPlotl::app().scene().get_object(selected_id_)->name().c_str());
+        ImGui::SeparatorText(_app->scene().get_object(selected_id_)->name().c_str());
     }
 
     ImGui::InputText("x(u,v)", input_.x_, sizeof(input_.x_));
@@ -92,7 +92,7 @@ void draw_ui()
                     mesh.add_face({vh0,vh1,vh2,vh3});
                 }
             }
-            auto obj = AxoPlotl::app().scene().add_mesh(std::move(mesh));
+            auto obj = _app->scene().add_mesh(std::move(mesh));
             objects_[obj->id()] = input_;
         }
     }

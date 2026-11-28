@@ -40,6 +40,8 @@ public:
 
     Mat4x4 get_projection_matrix(const ViewSize& _viewport_size) const;
 
+    void process_input(float _dt);
+
     void update(float _dt);
 
     void set_default() {

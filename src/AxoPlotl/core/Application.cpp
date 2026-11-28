@@ -32,7 +32,7 @@ void wgpuPollEvents(
 #endif
 }
 
-namespace AxoPlotl::internal
+namespace AxoPlotl
 {
 
 Application::Application() :
@@ -142,10 +142,11 @@ bool Application::init_glfw()
     return window_;
 }
 
-bool Application::init()
+bool Application::init(Config _cfg)
 {
     // Create Window
     if (initialized_ || !init_glfw()) {return false;}
+    this->config_ = _cfg;
 
     //-----------
     // Callbacks
@@ -154,7 +155,7 @@ bool Application::init()
     glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
     glfwSetWindowUserPointer(window_, this);
     glfwSetFramebufferSizeCallback(window_, [](GLFWwindow* window, int width, int height) {
-        auto app_ptr = reinterpret_cast<AxoPlotl::internal::Application*>(glfwGetWindowUserPointer(window));
+        auto app_ptr = reinterpret_cast<AxoPlotl::Application*>(glfwGetWindowUserPointer(window));
         if (app_ptr) {
             app_ptr->on_window_resize(width, height);
         }
@@ -168,7 +169,7 @@ bool Application::init()
     // Drop Callback -> Drag in Files to load them
     glfwSetDropCallback(window_, [](GLFWwindow* window, int count, const char** paths) {
 
-        auto app_ptr = static_cast<AxoPlotl::internal::Application*>(glfwGetWindowUserPointer(window));
+        auto app_ptr = static_cast<AxoPlotl::Application*>(glfwGetWindowUserPointer(window));
         if (!app_ptr) {return;}
 
         for (int i = 0; i < count; ++i) {
@@ -218,14 +219,14 @@ bool Application::init()
     //-----------
     // Cursors
     //-----------
-    cursor_ = gui::load_cursor("AxoPlotl-Arrow-24x24.png", 1, 1);
+    cursor_ = gui::load_cursor(config_.cursor.file, config_.cursor.xhot, config_.cursor.yhot);
 
     std::cout << "AxoPlotlApp initialized." << std::endl;
     initialized_ = true;
     return true;
 }
 
-void Application::frame_tick(bool _headless)
+void Application::frame_tick()
 {
     //------------------
     // Frame Update
@@ -307,9 +308,7 @@ void Application::frame_tick(bool _headless)
     //------------------
     // Build UI
     //------------------
-    if (!_headless) {
-        draw_editor_ui();
-    }
+    draw_editor_ui();
 
     //------------------
     // Surface View
@@ -397,12 +396,10 @@ void Application::frame_tick(bool _headless)
     //------------------
     // Render GUI
     //------------------
-    if (!_headless) {
-        render_gui(
+    render_gui(
             encoder,
             target_view
             );
-    }
 
     //------------------
     // Submit
@@ -435,28 +432,29 @@ void Application::frame_tick(bool _headless)
     });
 }
 
-int Application::run(RunConfig _cfg)
+int Application::run()
 {
     int status = 0;
     if (!initialized_) { // safety measure
-        if (!init()) {
+        if (!init(config_)) {
             return (status = 1);
         }
     }
+    auto n_ticks = config_.num_ticks;
     glfwSetWindowShouldClose(window(), GLFW_FALSE); // reopen window
-    if (_cfg.num_ticks.has_value()) {
-        *_cfg.num_ticks = std::max(*_cfg.num_ticks, 1llu);
+    if (n_ticks.has_value()) {
+        *n_ticks = std::max(*n_ticks, 1llu);
     }
-    while (!glfwWindowShouldClose(window()) && (!_cfg.num_ticks.has_value() || (--(*_cfg.num_ticks) > 0llu))) {
+    while (!glfwWindowShouldClose(window()) && (!n_ticks.has_value() || (--(*n_ticks) > 0llu))) {
         try {
-            frame_tick(_cfg.headless);
+            frame_tick();
         } catch (const std::exception& _e) {
             std::cerr << "AxoPlotl - FATAL ERROR: " << _e.what() << std::endl;
             status = 1;
             break;
         }
     }
-    if (!_cfg.manual_cleanup) {
+    if (!config_.manual_cleanup) {
         cleanup();
     }
     return status;
@@ -530,7 +528,7 @@ bool Application::init_imgui()
     //ImGui_ImplWGPU_Init(device_, 3, surf_caps.formats[0], depthTextureFormat);
 
     // Font
-    gui::load_fonts();
+    gui::load_fonts(config_.font, config_.icon_font);
 
     return true;
 }
@@ -639,7 +637,7 @@ void Application::draw_inspector_ui()
         return;
     }
 
-    inspector_.callback();
+    config_.inspector_callback();
 
     ImGui::End();
 }

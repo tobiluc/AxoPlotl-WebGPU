@@ -6,11 +6,6 @@
 namespace AxoPlotl
 {
 
-internal::Application& app() {
-    static internal::Application app_instance;
-    return app_instance;
-}
-
 float memory_usage_mb()
 {
     mach_task_basic_info info;

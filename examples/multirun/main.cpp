@@ -10,32 +10,34 @@ int main()
         "../../../../assets/meshes/torus.obj"
     };
 
-    // Default Inspector
-    AxoPlotl::app().inspector_callback() = {[&]()
+    AxoPlotl::Application axoplotl;
+
+    AxoPlotl::Config cfg;
+    cfg.inspector_callback = {[&]()
     {
         if (ImGui::BeginTabBar("")) {
-            AxoPlotl::gui::draw_tools_tab_items_ui();
+            AxoPlotl::gui::draw_tools_tab_items_ui(&axoplotl);
             ImGui::EndTabBar();
         }
     }};
 
+    // We want the manual cleanup at the end, not automatically after each run
+    cfg.manual_cleanup = true;
+
     // AxoPlotl needs to be initialized first.
-    if (!AxoPlotl::app().init()) {
+    if (!axoplotl.init(cfg)) {
         std::cerr << "Failed to initialize AxoPlotl" << std::endl;
         return 1;
     }
-
-    // We want the manual cleanup at the end, not automatically after each run
-    AxoPlotl::RunConfig cfg{.manual_cleanup = true};
 
     // Load each mesh
     for (const auto& mesh_file : mesh_files)
     {
         // Don't keep the mesh from the previous iteration
-        AxoPlotl::app().scene().delete_objects();
+        axoplotl.scene().delete_objects();
 
         // Once initialized, we can add stuff to the scene
-        auto obj = AxoPlotl::app().scene().add_mesh(mesh_file);
+        auto obj = axoplotl.scene().add_mesh(mesh_file);
         if (!obj) {
             std::cerr << "Failed to load mesh " << mesh_file << std::endl;
             continue;
@@ -43,12 +45,12 @@ int main()
 
         // Run the application. Once you close the window, the code continues
         // with the next mesh
-        AxoPlotl::app().run(cfg);
+        axoplotl.run();
 
         std::cout << "Done with mesh " << mesh_file << std::endl;
     }
 
-    AxoPlotl::app().cleanup();
+    axoplotl.cleanup();
 
     return 0;
 }

@@ -40,48 +40,49 @@ Mat4x4 Camera::get_projection_matrix(const ViewSize& _viewport_size) const {
                       : get_perspective_projection_matrix(_viewport_size);
 }
 
+void Camera::process_input(float _dt)
+{
+    float orbit_distance = glm::length(orbit_target_ - eye_position_);
+    
+    // Zoom
+    float scroll = Mouse::SCROLL_DELTA[1] * _dt;
+    if (scroll) {
+        scroll *= sensitivity_;
+        orbit_distance = glm::clamp(orbit_distance * (1.0f-scroll), near_plane_, far_plane_);
+    }
+
+    // Pan
+    if (Mouse::LEFT_PRESSED)
+    {
+        float dx = Mouse::POSITION_DELTA[0] * sensitivity_ * _dt;
+        float dy = Mouse::POSITION_DELTA[1] * sensitivity_ * _dt;
+
+        if (std::abs(dx) > 1e-6 || std::abs(dy) > 1e-6)
+        {
+            const bool shift_down = ImGui::IsKeyDown(ImGuiKey_LeftShift) ||
+                            ImGui::IsKeyDown(ImGuiKey_RightShift);
+
+            if (shift_down) {
+                // Shift Move orbit target
+                float pan_speed = pan_speed_ * orbit_distance * std::tan(fov_ * 0.5f) * _dt;
+
+                orbit_target_ -= (orientation_ * RIGHT) * dx * pan_speed;
+                orbit_target_ += (orientation_ * UP) * dy * pan_speed;
+            }
+            else {
+                // Orbit
+                Quat rot_pitch = glm::angleAxis(dy, RIGHT);
+                Quat rot_yaw = glm::angleAxis(-dx, UP);
+                orientation_ = glm::normalize(orientation_ * rot_yaw * rot_pitch);
+            }
+            trigger_redraw();
+        }
+    }
+}
+
 void Camera::update(float _dt)
 {
     float orbit_distance = glm::length(orbit_target_ - eye_position_);
-
-    if (app().viewport().hovered())
-    {
-        // Zoom
-        float scroll = Mouse::SCROLL_DELTA[1] * _dt;
-        if (scroll) {
-            scroll *= sensitivity_;
-            orbit_distance = glm::clamp(orbit_distance * (1.0f-scroll), near_plane_, far_plane_);
-        }
-
-        // Pan
-        if (Mouse::LEFT_PRESSED)
-        {
-            float dx = Mouse::POSITION_DELTA[0] * sensitivity_ * _dt;
-            float dy = Mouse::POSITION_DELTA[1] * sensitivity_ * _dt;
-
-            if (std::abs(dx) > 1e-6 || std::abs(dy) > 1e-6)
-            {
-                const bool shift_down = ImGui::IsKeyDown(ImGuiKey_LeftShift) ||
-                                ImGui::IsKeyDown(ImGuiKey_RightShift);
-
-                if (shift_down) {
-                    // Shift Move orbit target
-                    float pan_speed = pan_speed_ * orbit_distance * std::tan(fov_ * 0.5f) * _dt;
-
-                    orbit_target_ -= (orientation_ * RIGHT) * dx * pan_speed;
-                    orbit_target_ += (orientation_ * UP) * dy * pan_speed;
-                }
-                else {
-                    // Orbit
-                    Quat rot_pitch = glm::angleAxis(dy, RIGHT);
-                    Quat rot_yaw = glm::angleAxis(-dx, UP);
-                    orientation_ = glm::normalize(orientation_ * rot_yaw * rot_pitch);
-                }
-                trigger_redraw();
-            }
-        }
-    }
-
     eye_position_ = orbit_target_ +
         orientation_ * (-FORWARD * orbit_distance);
 }

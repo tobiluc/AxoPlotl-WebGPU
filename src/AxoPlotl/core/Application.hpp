@@ -12,11 +12,9 @@
 #include <GLFW/glfw3.h>
 #include <glfw3webgpu.h>
 
-namespace AxoPlotl::internal
+namespace AxoPlotl
 {
 
-// DO NOT USE THIS CLASS DIRECTLY!
-// INSTEAD USE THE FREE FUNCTIONS IN THE AXOPLOTL NAMESPACE
 class Application
 {
 private:
@@ -34,13 +32,14 @@ private:
 
     struct Inspector {
         bool enabled = true;
-        std::function<void()> callback = [](){}; // yeah...
     } inspector_;
 
     struct Requests {
         bool reset_layout = false;
         bool switch_scene_tab = false;
     } requests_;
+
+    Config config_;
 
     GLFWcursor* cursor_ = nullptr;
 
@@ -67,10 +66,12 @@ public:
 
     ~Application();
 
-    // init everything and return true if it went all right
-    bool init();
+    bool is_initialized() const {return initialized_;}
 
-    int run(RunConfig _cfg = RunConfig());
+    // init everything and return true if it went all right
+    bool init(Config _cfg = Config());
+
+    int run();
 
     void cleanup();
 
@@ -130,10 +131,6 @@ public:
         deferred_calls_.push_back(_f);
     }
 
-    std::function<void()>& inspector_callback() {
-        return inspector_.callback;
-    }
-
     bool& inspector_enabled() {
         return inspector_.enabled;
     }
@@ -157,7 +154,7 @@ public:
 
 private:
     // Draw a frame and handle events
-    void frame_tick(bool _headless = false);
+    void frame_tick();
 
     bool init_glfw();
 

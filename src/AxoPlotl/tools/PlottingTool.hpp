@@ -1,9 +1,9 @@
 #pragma once
-#include <cstring>
+#include <AxoPlotl/core/AxoPlotl_fwd.hpp>
 
 namespace AxoPlotl::PlottingTool
 {
 
-    void draw_ui();
+    void draw_ui(Application* _app);
 
 }

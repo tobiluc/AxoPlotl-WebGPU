@@ -14,9 +14,9 @@ static std::filesystem::path filepath = "AxoPlotl_Screenshot.png";
 static ViewSize size = {512, 512};
 static bool transparent_background = false;
 
-void draw_ui()
+void draw_ui(Application* _app)
 {
-    const auto& viewport = AxoPlotl::app().viewport();
+    const auto& viewport = _app->viewport();
     Vec2 sizef = size.to_vec2();
     gui::InputSlider2("Size",
         &sizef[0],
@@ -53,7 +53,7 @@ void draw_ui()
     if (ImGuiFileDialog::Instance()->Display("SaveScreenshotDialogKey")) {
         if (ImGuiFileDialog::Instance()->IsOk()) {
             filepath = ImGuiFileDialog::Instance()->GetFilePathName();
-            AxoPlotl::app().save_viewport_screenshot(
+            _app->save_viewport_screenshot(
                     filepath,
                     size,
                     transparent_background);
