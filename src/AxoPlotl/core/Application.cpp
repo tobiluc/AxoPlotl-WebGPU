@@ -39,7 +39,7 @@ Application::Application() :
 current_scene_index_(0),
 viewport_(this)
 {
-    auto default_scene = std::make_unique<Scene>();
+    auto default_scene = std::make_unique<Scene>(this);
     scenes_.push_back(std::move(default_scene));
 }
 
@@ -51,9 +51,9 @@ Application::~Application()
 
 Scene& Application::add_scene(const std::string& _name)
 {
-    auto new_scene = std::make_unique<Scene>();
+    auto new_scene = std::make_unique<Scene>(this);
     new_scene->name = _name;
-    new_scene->init(this);
+    new_scene->init();
     scenes_.push_back(std::move(new_scene));
     set_scene(scenes_.size()-1);
     return *scenes_.back();
@@ -207,7 +207,7 @@ bool Application::init(Config _cfg)
     // Scenes
     //----------
     for (auto& scene : scenes_) {
-        scene->init(this);
+        scene->init();
     }
 
     //----------
@@ -637,7 +637,7 @@ void Application::draw_inspector_ui()
         return;
     }
 
-    config_.inspector_callback();
+    config_.inspector_callback(this);
 
     ImGui::End();
 }

@@ -2,13 +2,14 @@
 #include <optional>
 #include <filesystem>
 #include <nlohmann/json.hpp>
+#include <AxoPlotl/core/AxoPlotl_fwd.hpp>
 
 namespace AxoPlotl
 {
 
 struct Config
 {
-    std::function<void()> inspector_callback = [](){};
+    std::function<void(Application*)> inspector_callback = [](Application*){};
     std::optional<unsigned long long> num_ticks = std::nullopt;
     bool manual_cleanup = false;
     // struct Rendering {

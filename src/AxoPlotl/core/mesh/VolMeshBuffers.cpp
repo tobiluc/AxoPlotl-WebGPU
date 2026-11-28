@@ -9,7 +9,10 @@ void VolMeshBuffers::create_buffers(
 {
     this->flags_ = _flags;
 
+    std::ostream& os = std::cout;
+
     // Positions
+    os << "Vertex Position Buffer...\n";
     if (mesh->n_vertices()) {
         vertices_positions.data.resize(mesh->n_vertices());
         for (OVM::VH vh : mesh->vertices()) {
@@ -19,6 +22,7 @@ void VolMeshBuffers::create_buffers(
     }
 
     // Edges Barycenters
+    os << "Edge Barycenter Buffer...\n";
     if (mesh->n_edges() && (_flags & Flag::INIT_EDGE_BUFFERS)) {
         edges_centers.data.resize(mesh->n_edges());
         for (OVM::EH eh : mesh->edges()) {
@@ -29,6 +33,7 @@ void VolMeshBuffers::create_buffers(
     }
 
     // Faces Barycenters
+    os << "Face Barycenter Buffer...\n";
     if (mesh->n_faces() && (_flags & Flag::INIT_FACE_BUFFERS)) {
         faces_centers.data.resize(mesh->n_faces());
         for (OVM::FH fh : mesh->faces()) {
@@ -39,6 +44,7 @@ void VolMeshBuffers::create_buffers(
     }
 
     // Cells Barycenters
+    os << "Cell Barycenter Buffer...\n";
     if (mesh->n_cells() && (_flags & Flag::INIT_CELL_BUFFERS)) {
         cells_centers.data.resize(mesh->n_cells());
         for (OVM::CH ch : mesh->cells()) {
@@ -49,6 +55,7 @@ void VolMeshBuffers::create_buffers(
     }
 
     // HalfFaces Normals
+    os << "Face Normal Buffer...\n";
     if (mesh->n_faces() && (_flags & Flag::INIT_NORMAL_BUFFER)) {
         if (_flags & Flag::SPLIT_FACES_IN_HALF)
         {
@@ -72,6 +79,7 @@ void VolMeshBuffers::create_buffers(
     }
 
     // Halfedge Instances
+    os << "Edge Instance Buffer...\n";
     if (mesh->n_halfedges() && (_flags & Flag::INIT_EDGE_BUFFERS)) {
         if (_flags & Flag::SPLIT_EDGES_IN_HALF)
         {
@@ -105,6 +113,7 @@ void VolMeshBuffers::create_buffers(
     }
 
     // HalfFace Indices - Triangulated
+    os << "Face Index Buffer...\n";
     if (mesh->n_faces() && (_flags & Flag::INIT_FACE_BUFFERS)) {
         halffaces_indices.data.clear();
         halffaces_indices.data.reserve(6*mesh->n_faces());
@@ -136,6 +145,7 @@ void VolMeshBuffers::create_buffers(
     }
 
     // Cell Indices
+    os << "Cell Index Buffer...\n";
     if (mesh->n_cells() && (_flags & Flag::INIT_CELL_BUFFERS)) {
         cells_indices.data.clear();
         cells_indices.data.reserve(12*mesh->n_cells());
@@ -152,6 +162,7 @@ void VolMeshBuffers::create_buffers(
         cells_indices.create_and_write(_device);
     }
 
+    os << "Bit Buffers...\n";
     mesh_bits.create_buffers(_device);
 
     this->initialized_ = true;

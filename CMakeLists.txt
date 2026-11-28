@@ -15,6 +15,7 @@ if (AXOPLOTL_BUILD_EXAMPLES)
     add_subdirectory(examples/screenshot)
     add_subdirectory(examples/multirun)
     add_subdirectory(examples/scenes)
+    add_subdirectory(examples/custom-tool)
 endif()
 
 target_include_directories(AxoPlotlCore PUBLIC

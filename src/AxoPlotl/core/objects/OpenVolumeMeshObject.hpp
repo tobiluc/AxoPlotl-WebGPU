@@ -75,6 +75,10 @@ public:
     VolMesh& mesh() {return *mesh_;}
     const VolMesh& mesh() const {return *mesh_;}
 
+    void on_mesh_update();
+
+    VolMeshRendererCollection& renderers() {return renderers_;}
+
     const std::optional<std::filesystem::path>& filepath() const {
         return filepath_;
     }

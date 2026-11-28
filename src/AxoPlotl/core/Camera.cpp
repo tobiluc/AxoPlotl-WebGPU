@@ -43,7 +43,7 @@ Mat4x4 Camera::get_projection_matrix(const ViewSize& _viewport_size) const {
 void Camera::process_input(float _dt)
 {
     float orbit_distance = glm::length(orbit_target_ - eye_position_);
-    
+
     // Zoom
     float scroll = Mouse::SCROLL_DELTA[1] * _dt;
     if (scroll) {
@@ -78,6 +78,9 @@ void Camera::process_input(float _dt)
             trigger_redraw();
         }
     }
+
+    eye_position_ = orbit_target_ +
+        orientation_ * (-FORWARD * orbit_distance);
 }
 
 void Camera::update(float _dt)
@@ -89,7 +92,7 @@ void Camera::update(float _dt)
 
 void Camera::zoom_to_box(const Vec3 &min, const Vec3 &max, const float _padding)
 {
-    float required_distance = 0.0f;
+    float required_distance = 0.001f;
     orbit_target_ = (min + max) * 0.5f;
 
     float aspect_ratio = 1; // todo - use actual ratio

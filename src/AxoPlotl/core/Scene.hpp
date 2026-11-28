@@ -19,7 +19,7 @@ class Scene
     friend class AxoPlotl::Application;
 
 protected:
-    void init(Application* _app);
+    void init();
 
     void cleanup() {
         save_destroy_release(origin_position_buffer_);
@@ -40,7 +40,7 @@ public:
     DirectionalLight directional_light;
     std::string name = "Scene";
 
-    Scene() : unit_frame_renderer_(2)
+    Scene(Application *_app) : app_(_app), unit_frame_renderer_(2)
     {};
 
     ~Scene() {
@@ -61,23 +61,42 @@ public:
 
     std::shared_ptr<OpenVolumeMeshObject> add_mesh(const std::filesystem::path& _path);
 
-    std::shared_ptr<OpenVolumeMeshObject> add_mesh(const VolMesh&& _mesh);
+    std::shared_ptr<OpenVolumeMeshObject> add_mesh(VolMesh&& _mesh = VolMesh());
 
     template<typename Object, typename ...Args>
-    std::shared_ptr<Object> add_object(Args... _args)
+    std::shared_ptr<Object> add_object(Args&&... _args)
     {
         auto object = std::make_shared<Object>(
             this,
             std::forward<Args>(_args)...
         );
+
         objects_.push_back(object);
         object->init();
         object->recompute_bounding_box();
+
         if (settings.zoom_to_new_object) {
             zoom_to_box(object->bounding_box());
         }
+
         return object;
     }
+
+    // template<typename Object, typename ...Args>
+    // std::shared_ptr<Object> add_object(Args... _args)
+    // {
+    //     auto object = std::make_shared<Object>(
+    //         this,
+    //         std::forward<Args>(_args)...
+    //     );
+    //     objects_.push_back(object);
+    //     object->init();
+    //     object->recompute_bounding_box();
+    //     if (settings.zoom_to_new_object) {
+    //         zoom_to_box(object->bounding_box());
+    //     }
+    //     return object;
+    // }
 
     auto get_objects() const {
         return objects_ | std::views::filter([&](const std::shared_ptr<ObjectBase> _obj) {
@@ -156,5 +175,6 @@ public:
     NLOHMANN_DEFINE_TYPE_INTRUSIVE(Scene,
         camera_, settings, directional_light);
 };
+
 
 }

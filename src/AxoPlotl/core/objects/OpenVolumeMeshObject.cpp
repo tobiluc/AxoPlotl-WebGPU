@@ -25,8 +25,8 @@ OpenVolumeMeshObject::OpenVolumeMeshObject(
 
     if (_filepath.has_value()) {
         // std::cerr << _filepath.value() << std::endl;
-        auto filename_prop = _mesh.request_mesh_property<std::string>("AxoPlotl::filepath");
-        _mesh.set_persistent(filename_prop);
+        auto filename_prop = mesh_->request_mesh_property<std::string>("AxoPlotl::filepath");
+        mesh_->set_persistent(filename_prop);
         filename_prop[OVM::MeshHandle(0)] = *_filepath;
     }
 }
@@ -307,12 +307,7 @@ void OpenVolumeMeshObject::draw_selected_ui()
 
 void OpenVolumeMeshObject::init()
 {
-    const auto& gpu_context = scene()->app()->gpu_context();
-    const auto& render_context = scene()->app()->render_context();
-    const wgpu::Device& device = gpu_context.device;
-
-    buffers_.create_buffers(device);
-    renderers_.init(id(), buffers_, gpu_context, render_context);
+    on_mesh_update();
     renderers_.entity_renderer<OVM::Entity::Vertex>().enabled() = false;
     renderers_.entity_renderer<OVM::Entity::Edge>().enabled() = false;
     renderers_.entity_renderer<OVM::Entity::Face>().enabled() = false;
@@ -328,6 +323,16 @@ void OpenVolumeMeshObject::init()
     } else if (mesh().n_vertices() > 0) {
         renderers_.entity_renderer<OVM::Entity::Vertex>().enabled() = true;
     }
+}
+
+void  OpenVolumeMeshObject::on_mesh_update()
+{
+    const auto& gpu_context = scene()->app()->gpu_context();
+    const auto& render_context = scene()->app()->render_context();
+    const wgpu::Device& device = gpu_context.device;
+    if (!device) {return;}
+    buffers_.create_buffers(device);
+    renderers_.init(id(), buffers_, gpu_context, render_context);
 }
 
 void OpenVolumeMeshObject::cleanup()

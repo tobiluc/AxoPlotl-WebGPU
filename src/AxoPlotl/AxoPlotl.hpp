@@ -6,7 +6,7 @@
 
 namespace AxoPlotl
 {
-
+    
 float memory_usage_mb();
 
 }

@@ -13,13 +13,7 @@ int main()
     AxoPlotl::Application axoplotl;
 
     AxoPlotl::Config cfg{};
-    cfg.inspector_callback = {[&]()
-    {
-        if (ImGui::BeginTabBar("")) {
-            AxoPlotl::gui::draw_tools_tab_items_ui(&axoplotl);
-            ImGui::EndTabBar();
-        }
-    }};
+    cfg.inspector_callback = AxoPlotl::gui::default_inspector_callback();
 
     // AxoPlotl needs to be initialized first.
     if (!axoplotl.init(cfg)) {

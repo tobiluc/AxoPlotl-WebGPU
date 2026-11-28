@@ -13,13 +13,7 @@ int main()
     AxoPlotl::Application axoplotl;
 
     AxoPlotl::Config cfg;
-    cfg.inspector_callback = {[&]()
-    {
-        if (ImGui::BeginTabBar("")) {
-            AxoPlotl::gui::draw_tools_tab_items_ui(&axoplotl);
-            ImGui::EndTabBar();
-        }
-    }};
+    cfg.inspector_callback = AxoPlotl::gui::default_inspector_callback();
 
     // We want the manual cleanup at the end, not automatically after each run
     cfg.manual_cleanup = true;

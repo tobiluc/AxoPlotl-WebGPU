@@ -25,6 +25,10 @@ public:
     template<> auto& entity_renderer<OVM::Entity::Vertex>() {return vertex_renderer_;}
     Vector3Renderer& vector3_renderer() {return vec3_renderer_;}
     Matrix3x3Renderer& matrix3x3_renderer() {return mat3x3_renderer_;}
+    MeshVertexRenderer& vertex_renderer() {return vertex_renderer_;}
+    MeshHalfEdgeRenderer& edge_renderer() {return edge_renderer_;}
+    MeshHalfFaceRenderer& face_renderer() {return face_renderer_;}
+    MeshCellRenderer& cell_renderer() {return cell_renderer_;}
 
     void init(uint32_t _object_id, const VolMeshBuffers& _data, const GpuContext& _gpu_context, const RenderContext& _render_context)
     {

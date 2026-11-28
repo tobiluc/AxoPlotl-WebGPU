@@ -6,18 +6,16 @@
 namespace AxoPlotl::internal
 {
 
-void Scene::init(Application *_app)
+void Scene::init()
 {
-    app_ = _app;
-
     // Coordinate Axes Cross
 
     origin_position_buffer_ = create_and_write_bufferT<Vec4>(
-        _app->gpu_context().device, {Vec4(0,0,0,1)});
+        app_->gpu_context().device, {Vec4(0,0,0,1)});
 
     unit_frame_renderer_.init(UINT32_MAX,
-                        _app->gpu_context(),
-                        _app->render_context(),
+                        app_->gpu_context(),
+                        app_->render_context(),
                         origin_position_buffer_);
     glm::mat3x4 m;
     m[0] = {1,0,0,1};
@@ -31,7 +29,7 @@ void Scene::delete_objects()
     for (auto& obj : objects_) {obj->deleted() = true;}
 }
 
-std::shared_ptr<OpenVolumeMeshObject> Scene::add_mesh(const VolMesh &&_mesh)
+std::shared_ptr<OpenVolumeMeshObject> Scene::add_mesh(VolMesh &&_mesh)
 {
     return add_object<OpenVolumeMeshObject>(std::move(_mesh));
 }
@@ -170,12 +168,12 @@ bool Scene::load_from_file(const std::filesystem::path& _path)
 
     try
     {
-        nlohmann::json j;
-        file >> j;
-        auto scene = j.get<Scene>();
-        this->camera_ = scene.camera();
-        this->settings = scene.settings;
-        this->directional_light = scene.directional_light;
+        // nlohmann::json j;
+        // file >> j;
+        // auto scene = j.get<Scene>(app_);
+        // this->camera_ = scene.camera();
+        // this->settings = scene.settings;
+        // this->directional_light = scene.directional_light;
 
         // for (auto& obj : objects_) {
         //     obj->deleted() = true;
