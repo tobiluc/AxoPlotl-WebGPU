@@ -66,13 +66,17 @@ public:
     template<typename Object, typename ...Args>
     std::shared_ptr<Object> add_object(Args... _args)
     {
-        objects_.push_back(std::make_shared<Object>(this, _args...));
-        objects_.back()->init();
-        objects_.back()->recompute_bounding_box();
+        auto object = std::make_shared<Object>(
+            this,
+            std::forward<Args>(_args)...
+        );
+        objects_.push_back(object);
+        object->init();
+        object->recompute_bounding_box();
         if (settings.zoom_to_new_object) {
-            zoom_to_box(objects_.back()->bounding_box());
+            zoom_to_box(object->bounding_box());
         }
-        return std::static_pointer_cast<Object>(objects_.back());
+        return object;
     }
 
     auto get_objects() const {

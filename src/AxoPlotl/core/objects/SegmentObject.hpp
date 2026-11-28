@@ -11,18 +11,21 @@ class SegmentObject : public ObjectBase
 {
 private:
     MeshHalfEdgeRenderer renderer_;
+    std::shared_ptr<VolMesh> mesh_;
     VolMeshBuffers mesh_data_;
     std::array<std::array<float,4>,2> input_;
 
 public:
     SegmentObject(
         internal::Scene* _scene) :
-        ObjectBase(_scene, "")
+        ObjectBase(_scene, ""),
+        mesh_(std::make_shared<VolMesh>(VolMesh())),
+        mesh_data_(mesh_)
     {
         this->name_ = "Segment " + std::to_string(id_);
-        OVM::VH vh0 = mesh_data_.mesh.add_vertex(OVMVec3(0,0,0));
-        OVM::VH vh1 = mesh_data_.mesh.add_vertex(OVMVec3(1,1,1));
-        mesh_data_.mesh.add_edge(vh0, vh1);
+        OVM::VH vh0 = mesh_->add_vertex(OVMVec3(0,0,0));
+        OVM::VH vh1 = mesh_->add_vertex(OVMVec3(1,1,1));
+        mesh_->add_edge(vh0, vh1);
         input_[0] = {0,0,0,1};
         input_[1] = {1,1,1,1};
     }

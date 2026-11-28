@@ -13,7 +13,8 @@ void MeshCellRenderer::init(uint32_t _object_id,
                                const BufferData<Position>& _vertices_positions,
                                const BufferData<VolMeshBuffers::CellIndex>& _cells_triangle_indices,
                                const BufferData<Position>& _cells_centers,
-                               const BufferData<VolMeshBuffers::Normal>& _halffaces_normals)
+                               const BufferData<VolMeshBuffers::Normal>& _halffaces_normals,
+                            const BitBufferData& _cells_bits)
 {
     triangle_pipeline_state_.set_device(_gpu_context.device);
     cleanup();
@@ -24,8 +25,6 @@ void MeshCellRenderer::init(uint32_t _object_id,
     property_color_map_.set_coolwarm();
 
     n_cells_ = _cells_centers.data.size();
-    n_positions_ = _vertices_positions.data.size();
-    n_normals_ = _halffaces_normals.data.size();
     n_triangle_indices_ = _cells_triangle_indices.data.size();
 
     if (n_cells_ == 0) {
@@ -33,14 +32,11 @@ void MeshCellRenderer::init(uint32_t _object_id,
         return;
     }
 
-    vertices_position_buffer_ = _vertices_positions.buffer;
     triangle_index_buffer_ = _cells_triangle_indices.buffer;
-    cells_center_buffer_ = _cells_centers.buffer;
-    halfface_normal_buffer_ = _halffaces_normals.buffer;
 
     create_buffers(_gpu_context.device);
     create_bind_group_layout();
-    create_bind_group(_gpu_context);
+    create_bind_group(_gpu_context, _vertices_positions, _cells_centers, _halffaces_normals, _cells_bits);
     create_triangle_pipeline(_gpu_context, _render_context);
 
     initialized_ = true;
@@ -50,10 +46,8 @@ void MeshCellRenderer::cleanup()
 {
     // We only delete the buffers that were created by this
     // renderer
-    save_destroy_release(property_buffer_);
-    save_destroy_release(uniform_buffer_);
+    save_destroy_release(property_buffer_, uniform_buffer_);
     save_release(bind_group_);
-    cells_bits_.cleanup();
     initialized_ = false;
 }
 
@@ -83,11 +77,6 @@ void MeshCellRenderer::create_buffers(const wgpu::Device& _device)
         desc.label = wgpu::StringView("Cell Uniform Buffer");
         uniform_buffer_ = _device.createBuffer(desc);
     }
-
-    // Bit Buffer
-    cells_bits_.resize(n_cells_);
-    cells_bits_.create_buffer(_device);
-    cells_bits_.write_all_bits(_device, true);
 }
 
 void MeshCellRenderer::create_bind_group_layout()
@@ -152,7 +141,11 @@ void MeshCellRenderer::create_bind_group_layout()
     triangle_pipeline_state_.bind_group_layout_ = triangle_pipeline_state_.device_.createBindGroupLayout(layoutDesc);
 }
 
-void MeshCellRenderer::create_bind_group(const GpuContext &_gpu_context)
+void MeshCellRenderer::create_bind_group(const GpuContext &_gpu_context,
+    const BufferData<Position>& _vertices_positions,
+        const BufferData<Position>& _cells_centers,
+        const BufferData<VolMeshBuffers::Normal>& _halffaces_normals,
+        const BitBufferData& _bit_buffer)
 {
     wgpu::BindGroupEntry groupEntries[8]{};
 
@@ -164,9 +157,9 @@ void MeshCellRenderer::create_bind_group(const GpuContext &_gpu_context)
 
     // 1 - Positions
     groupEntries[1].binding = 1;
-    groupEntries[1].buffer = vertices_position_buffer_;
+    groupEntries[1].buffer = _vertices_positions.buffer;
     groupEntries[1].offset = 0;
-    groupEntries[1].size = sizeof(Position) * n_positions_;
+    groupEntries[1].size = _vertices_positions.buffer.getSize();
 
     // 2 - Property Color Map
     groupEntries[2].binding = 2;
@@ -184,21 +177,21 @@ void MeshCellRenderer::create_bind_group(const GpuContext &_gpu_context)
 
     // 5 - Cell Centers
     groupEntries[5].binding = 5;
-    groupEntries[5].buffer = cells_center_buffer_;
+    groupEntries[5].buffer = _cells_centers.buffer;
     groupEntries[5].offset = 0;
-    groupEntries[5].size = sizeof(Position) * std::max(n_cells_,1lu);
+    groupEntries[5].size = _cells_centers.buffer.getSize();
 
     // 6 - Normals
     groupEntries[6].binding = 6;
-    groupEntries[6].buffer = halfface_normal_buffer_;
+    groupEntries[6].buffer = _halffaces_normals.buffer;
     groupEntries[6].offset = 0;
-    groupEntries[6].size = sizeof(glm::vec4) * n_normals_;
+    groupEntries[6].size = _halffaces_normals.buffer.getSize();
 
     // 7 - Bits
     groupEntries[7].binding = 7;
-    groupEntries[7].buffer = cells_bits_.buffer();
+    groupEntries[7].buffer = _bit_buffer.buffer();
     groupEntries[7].offset = 0;
-    groupEntries[7].size = cells_bits_.buffer().getSize();
+    groupEntries[7].size = _bit_buffer.buffer().getSize();
 
     wgpu::BindGroupDescriptor bgDesc{};
     bgDesc.layout = triangle_pipeline_state_.bind_group_layout_;

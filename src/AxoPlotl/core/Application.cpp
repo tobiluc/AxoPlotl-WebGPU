@@ -757,8 +757,7 @@ void Application::render_scene(wgpu::CommandEncoder& encoder, Viewport& _viewpor
         scene().settings.clear_color[0],
         scene().settings.clear_color[1],
         scene().settings.clear_color[2],
-        1.0f
-    };
+        1.0f};
 
     attachments[1].view = _viewport.picking_view();
     attachments[1].loadOp = wgpu::LoadOp::Clear;
@@ -774,7 +773,7 @@ void Application::render_scene(wgpu::CommandEncoder& encoder, Viewport& _viewpor
     depth.view = _viewport.depth_view();
     depth.depthClearValue = 1.0f;
     depth.depthLoadOp = wgpu::LoadOp::Clear;
-    depth.depthStoreOp = wgpu::StoreOp::Store;
+    depth.depthStoreOp = wgpu::StoreOp::Discard;
     depth.depthReadOnly = false;
     depth.stencilClearValue = 0;
     depth.stencilReadOnly = true;

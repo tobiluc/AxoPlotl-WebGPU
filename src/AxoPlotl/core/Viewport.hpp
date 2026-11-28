@@ -29,6 +29,7 @@ public:
         const ViewSize& _size);
 
     const wgpu::TextureView& color_view() const { return resources_.color_view_; }
+    const wgpu::TextureView& msaa_color_view() const { return resources_.msaa_color_view_; }
     const wgpu::TextureView& depth_view() const { return resources_.depth_view_; }
     const wgpu::TextureView& picking_view() const { return resources_.picking_view_; }
 
@@ -66,6 +67,9 @@ private:
 
     struct Resources
     {
+        wgpu::Texture msaa_color_texture_;
+        wgpu::TextureView msaa_color_view_;
+
         wgpu::Texture color_texture_;
         wgpu::TextureView color_view_;
         wgpu::TextureFormat color_format_ = wgpu::TextureFormat::Undefined;

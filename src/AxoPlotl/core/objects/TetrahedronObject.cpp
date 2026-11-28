@@ -70,7 +70,8 @@ void TetObject::init()
         mesh_data_.vertices_positions,
         mesh_data_.cells_indices,
         mesh_data_.cells_centers,
-        mesh_data_.halffaces_normals);
+        mesh_data_.halffaces_normals,
+        mesh_data_.mesh_bits.c_bits());
     renderer_.update_property_data({{1,1,1,1}}); // white
     renderer_.cell_scale() = 1;
 }

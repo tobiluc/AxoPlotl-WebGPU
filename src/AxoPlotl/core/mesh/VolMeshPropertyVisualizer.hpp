@@ -54,6 +54,7 @@ public:
 
     bool visualize_property(
         uint32_t _object_id,
+        const VolMesh& _mesh,
         const VolMeshBuffers& _mesh_data,
         const internal::GpuContext& _gpu_context,
         const internal::RenderContext& _render_context,
@@ -119,7 +120,7 @@ public:
             // (except if matrix...)
             if constexpr(!is_matrix<T> && !is_vector<T>) {
                 const auto& data = get_buffer_property_data<T,EntityTag>(
-                    _mesh_data.mesh, _pp);
+                    _mesh, _pp);
                 if constexpr(std::is_same_v<EntityTag,OVM::Entity::Face>) {
                     col_rend.update_face_property_data(data);
                 } else if constexpr(std::is_same_v<EntityTag,OVM::Entity::HalfFace>) {
@@ -137,7 +138,7 @@ public:
             // Upload Data to Vector Renderer
             if constexpr(is_vector<T>) {
                 if constexpr(vector_dim<T> == 3) {
-                    const auto& data = get_buffer_property_data_vec4<T,EntityTag>(_mesh_data.mesh, _pp);
+                    const auto& data = get_buffer_property_data_vec4<T,EntityTag>(_mesh, _pp);
                     _renderers.vector3_renderer().update_vector_data(data);
                 }
             }
@@ -145,7 +146,7 @@ public:
             // Upload Data to Matrix Renderer
             if constexpr(is_matrix<T>) {
                 if constexpr(has_rows_and_cols<T,3,3>) {
-                    const auto& data = get_buffer_property_data_mat3x4<T,EntityTag>(_mesh_data.mesh, _pp);
+                    const auto& data = get_buffer_property_data_mat3x4<T,EntityTag>(_mesh, _pp);
                     _renderers.matrix3x3_renderer().update_matrix_data(data);
                 }
             }
@@ -169,8 +170,8 @@ public:
         auto search_and_select_property = [&]<typename EntityTag>()
         {
             if (_entity_type.has_value() && _entity_type.value() != EntityTag::type()) {return;}
-            for (auto pp = _mesh_data.mesh.persistent_props_begin<EntityTag>();
-                pp != _mesh_data.mesh.persistent_props_end<EntityTag>(); ++pp)
+            for (auto pp = _mesh.persistent_props_begin<EntityTag>();
+                pp != _mesh.persistent_props_end<EntityTag>(); ++pp)
             {
                 if (uploaded_property || (_type_name.has_value()
                     && (*pp)->typeNameWrapper() != _type_name.value())

@@ -5,7 +5,7 @@
 namespace AxoPlotl::internal
 {
 
-class MeshBits
+class VolMeshBits
 {
  private:
     std::shared_ptr<VolMesh> mesh_;
@@ -16,13 +16,15 @@ class MeshBits
     wgpu::Device device_;
 
 public:
-    MeshBits(std::shared_ptr<VolMesh> _mesh) :
-        mesh_(_mesh),
-        vertex_bits_(_mesh->n_vertices()),
-        edge_bits_(_mesh->n_edges()),
-        face_bits_(_mesh->n_faces()),
-        cell_bits_(_mesh->n_cells())
-    {}
+    VolMeshBits(std::shared_ptr<VolMesh> _mesh) :
+        mesh_(std::move(_mesh)),
+        vertex_bits_(mesh_->n_vertices()),
+        edge_bits_(mesh_->n_edges()),
+        face_bits_(mesh_->n_faces()),
+        cell_bits_(mesh_->n_cells())
+    {
+        // size_t n = vertex_bits_.data().size() + edge_bits_.data().size() + face_bits_.data().size() + cell_bits_.data().size();
+    }
 
     void create_buffers(wgpu::Device _device);
 
@@ -30,6 +32,10 @@ public:
     const BitBufferData& e_bits() const {return edge_bits_;}
     const BitBufferData& f_bits() const {return face_bits_;}
     const BitBufferData& c_bits() const {return cell_bits_;}
+    BitBufferData& v_bits() {return vertex_bits_;}
+    BitBufferData& e_bits() {return edge_bits_;}
+    BitBufferData& f_bits() {return face_bits_;}
+    BitBufferData& c_bits() {return cell_bits_;}
 
     void enable_buffer_write();
     void disable_buffer_write();

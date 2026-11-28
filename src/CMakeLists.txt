@@ -63,7 +63,7 @@ add_library(AxoPlotlCore
 
     AxoPlotl/rendering/MyGpuContext.cpp
     AxoPlotl/rendering/PickingTextureVis.cpp
-    AxoPlotl/core/mesh/MeshBits.cpp
+    AxoPlotl/core/mesh/VolMeshBits.cpp
     AxoPlotl/gui/cursors.cpp
 )
 

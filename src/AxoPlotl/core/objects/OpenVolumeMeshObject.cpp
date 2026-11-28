@@ -11,11 +11,12 @@ namespace AxoPlotl
 {
 OpenVolumeMeshObject::OpenVolumeMeshObject(
     internal::Scene* _scene,
-    VolMesh &_mesh,
+    VolMesh &&_mesh,
     const std::optional<std::filesystem::path>& _filepath)
     :
     ObjectBase(_scene, ""),
-    mesh_data_(std::move(_mesh)),
+    mesh_(std::make_shared<VolMesh>(std::move(_mesh))),
+    buffers_(mesh_),
     filepath_(_filepath)
 {
     this->name_ = _filepath.has_value()?
@@ -50,11 +51,12 @@ bool OpenVolumeMeshObject::on_mouse_just_pressed(const Picker::Pixel& _p, const 
         }
         case PickMode::MINECRAFT_ADD:
         {
+            buffers_.mesh_bits.enable_buffer_write();
             if (_p.entity.entity_type == Picker::EntityType::CELL) {
                 OVM::CH ch(_p.entity.entity_index);
                 if (ch.is_valid()) {
                     for (auto ch2 : mesh().cell_cells(ch)) {
-                        renderers_.entity_renderer<OVM::Entity::Cell>().bits().write_bit(device, ch2.uidx(), true);
+                        buffers_.mesh_bits.set_cell_bit(ch2, true);
                     }
                 }
             }
@@ -62,10 +64,11 @@ bool OpenVolumeMeshObject::on_mouse_just_pressed(const Picker::Pixel& _p, const 
         }
         case PickMode::MINECRAFT_SUB:
         {
+            buffers_.mesh_bits.enable_buffer_write();
             if (_p.entity.entity_type == Picker::EntityType::CELL) {
                 OVM::CH ch(_p.entity.entity_index);
                 if (ch.is_valid()) {
-                    renderers_.entity_renderer<OVM::Entity::Cell>().bits().write_bit(device, ch.uidx(), false);
+                    buffers_.mesh_bits.set_cell_bit(ch, false);
                 }
             }
             break;
@@ -142,11 +145,11 @@ void OpenVolumeMeshObject::draw_info_ui()
 
 void OpenVolumeMeshObject::draw_selected_ui()
 {
-    // static const char* modes[]{"Property Selection","Dilation","Erosion"};
-    // int mode = static_cast<int>(pick_mode_);
-    // if (ImGui::Combo("Mode", &mode, modes, 3)) {
-    //     pick_mode_ = static_cast<PickMode>(mode);
-    // }
+    static const char* modes[]{"Property Selection","Dilation","Erosion"};
+    int mode = static_cast<int>(pick_mode_);
+    if (ImGui::Combo("Mode", &mode, modes, 3)) {
+        pick_mode_ = static_cast<PickMode>(mode);
+    }
     const auto& gpu_context = scene()->app()->gpu_context();
 
     switch(pick_mode_)
@@ -231,7 +234,7 @@ void OpenVolumeMeshObject::draw_selected_ui()
     case PickMode::MINECRAFT_ADD:
     case PickMode::MINECRAFT_SUB:
     {
-        auto& bits = renderers_.entity_renderer<OVM::Entity::Cell>().bits();
+        auto& bits = buffers_.mesh_bits.c_bits();
         ImGui::Text("%zu/%zu", bits.popcount(), bits.num_bits());
         if (pick_mode_ == PickMode::MINECRAFT_ADD && ImGui::Button("Grow k-Ring")) {
             bits.disable_buffer_write();
@@ -308,8 +311,23 @@ void OpenVolumeMeshObject::init()
     const auto& render_context = scene()->app()->render_context();
     const wgpu::Device& device = gpu_context.device;
 
-    mesh_data_.create_buffers(device);
-    renderers_.init(id(), mesh_data_, gpu_context, render_context);
+    buffers_.create_buffers(device);
+    renderers_.init(id(), buffers_, gpu_context, render_context);
+    renderers_.entity_renderer<OVM::Entity::Vertex>().enabled() = false;
+    renderers_.entity_renderer<OVM::Entity::Edge>().enabled() = false;
+    renderers_.entity_renderer<OVM::Entity::Face>().enabled() = false;
+    renderers_.entity_renderer<OVM::Entity::Cell>().enabled() = false;
+    if (mesh().n_cells() > 0) {
+        renderers_.entity_renderer<OVM::Entity::Cell>().enabled() = true;
+    } else if (mesh().n_faces() > 0) {
+        renderers_.entity_renderer<OVM::Entity::Face>().enabled() = true;
+        renderers_.entity_renderer<OVM::Entity::Edge>().enabled() = true;
+    } else if (mesh().n_edges() > 0) {
+        renderers_.entity_renderer<OVM::Entity::Edge>().enabled() = true;
+        renderers_.entity_renderer<OVM::Entity::Vertex>().enabled() = true;
+    } else if (mesh().n_vertices() > 0) {
+        renderers_.entity_renderer<OVM::Entity::Vertex>().enabled() = true;
+    }
 }
 
 void OpenVolumeMeshObject::cleanup()
@@ -373,7 +391,7 @@ bool OpenVolumeMeshObject::visualize_property(
     const auto& gpu_context = scene_->app()->gpu_context();
     const auto& render_context = scene_->app()->render_context();
     return prop_vis_.visualize_property(
-        id(), mesh_data_, gpu_context, render_context, renderers_,
+        id(), mesh(), buffers_, gpu_context, render_context, renderers_,
         _property_name, _entity_type, _type_name);
 }
 

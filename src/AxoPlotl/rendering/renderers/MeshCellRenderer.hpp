@@ -63,7 +63,8 @@ public:
               const BufferData<Position>& _vertices_positions,
               const BufferData<VolMeshBuffers::CellIndex>& _cells_triangle_indices,
               const BufferData<Position>& _cells_centers,
-              const BufferData<VolMeshBuffers::Normal>& _halffaces_normals);
+              const BufferData<VolMeshBuffers::Normal>& _halffaces_normals,
+            const BitBufferData& _cells_bits);
 
     void update_property_data(const std::vector<PropContainer>& _data);
 
@@ -82,33 +83,27 @@ public:
         uniforms_ = Uniforms();
     };
 
-    BitBufferData& bits() {
-        return cells_bits_;
-    }
-
 private:
     uint32_t object_id_ = UINT32_MAX;
-    size_t n_positions_ = 0;
     size_t n_cells_ = 0;
     size_t n_triangle_indices_ = 0;
-    size_t n_normals_ = 0;
     bool outlines_enabled_ = false;
 
     void create_buffers(const wgpu::Device& _device);
 
     void create_bind_group_layout();
 
-    void create_bind_group(const GpuContext& _gpu_context);
+    void create_bind_group(const GpuContext& _gpu_context,
+        const BufferData<Position>& _vertices_positions,
+        const BufferData<Position>& _cells_centers,
+        const BufferData<VolMeshBuffers::Normal>& _halffaces_normals,
+        const BitBufferData& _bit_buffer);
 
     void create_triangle_pipeline(const GpuContext& _gpu_context, const RenderContext &_render_context);
 
     wgpu::Buffer triangle_index_buffer_;
     wgpu::Buffer property_buffer_;
-    wgpu::Buffer vertices_position_buffer_;
     wgpu::Buffer uniform_buffer_;
-    wgpu::Buffer cells_center_buffer_;
-    wgpu::Buffer halfface_normal_buffer_;
-    BitBufferData cells_bits_;
 
     static PipelineState triangle_pipeline_state_;
     wgpu::BindGroup bind_group_;

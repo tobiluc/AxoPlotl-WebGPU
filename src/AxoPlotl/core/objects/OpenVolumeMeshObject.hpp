@@ -26,14 +26,15 @@ protected:
     bool request_pick_popup_ = false;
     Picker::Pixel picked_pixel_;
 
-    VolMeshBuffers mesh_data_;
+    std::shared_ptr<VolMesh> mesh_;
+    VolMeshBuffers buffers_;
     VolMeshPropertyVisualizer prop_vis_;
     VolMeshRendererCollection renderers_;
     std::optional<std::filesystem::path> filepath_ = std::nullopt;
 
 public:
 
-    OpenVolumeMeshObject(internal::Scene* _scene, VolMesh& _mesh,
+    OpenVolumeMeshObject(internal::Scene* _scene, VolMesh&& _mesh,
                          const std::optional<std::filesystem::path>& _filepath = std::nullopt);
 
     ~OpenVolumeMeshObject() {
@@ -71,8 +72,8 @@ public:
 
     void visualize_like(const OpenVolumeMeshObject& _obj);
 
-    VolMesh& mesh() {return mesh_data_.mesh;}
-    const VolMesh& mesh() const {return mesh_data_.mesh;}
+    VolMesh& mesh() {return *mesh_;}
+    const VolMesh& mesh() const {return *mesh_;}
 
     const std::optional<std::filesystem::path>& filepath() const {
         return filepath_;

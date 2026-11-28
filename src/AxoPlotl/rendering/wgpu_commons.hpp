@@ -3,6 +3,7 @@
 #include "AxoPlotl/rendering/MyGpuContext.hpp"
 #include <AxoPlotl/IO/read_shader.hpp>
 #include <AxoPlotl/rendering/helpers/BufferData.hpp>
+#include <AxoPlotl/rendering/helpers/multisampling.hpp>
 
 namespace AxoPlotl::internal
 {
@@ -13,7 +14,7 @@ inline wgpu::DepthStencilState create_default_depth_state()
     depthStencilState = wgpu::Default;
     depthStencilState.depthCompare = wgpu::CompareFunction::Less;
     depthStencilState.depthWriteEnabled = wgpu::OptionalBool::True;
-    wgpu::TextureFormat depthTextureFormat = wgpu::TextureFormat::Depth24Plus;
+    wgpu::TextureFormat depthTextureFormat = RenderContext::depth_format;
     depthStencilState.format = depthTextureFormat;
 
     return depthStencilState;

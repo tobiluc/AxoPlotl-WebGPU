@@ -21,8 +21,8 @@ Viewport::~Viewport()
 void Viewport::Resources::cleanup()
 {
     // Release views before their parent textures.
-    save_release(color_view_, depth_view_, picking_view_);
-    save_destroy_release(color_texture_, depth_texture_, picking_texture_);
+    save_release(color_view_, depth_view_, picking_view_, msaa_color_view_);
+    save_destroy_release(color_texture_, depth_texture_, picking_texture_, msaa_color_texture_);
 }
 
 void Viewport::cleanup()
@@ -85,6 +85,21 @@ void Viewport::resize(
     // here but at the end of the frame since there might
     // still be draws of this texture e.g. Screenshot Preview.
     deferred_cleanup();
+
+    //------------------------------
+    // Mulitisampling
+    //------------------------------
+    wgpu::TextureDescriptor msaa_desc{};
+    msaa_desc.label = wgpu::StringView("MSAA Color");
+    msaa_desc.dimension = wgpu::TextureDimension::_2D;
+    msaa_desc.size = {size_.width, size_.height, 1};
+    msaa_desc.format = _color_format;
+    msaa_desc.mipLevelCount = 1;
+    msaa_desc.sampleCount = msaa_samples;
+    msaa_desc.usage = wgpu::TextureUsage::RenderAttachment;
+
+    resources_.msaa_color_texture_ = _device.createTexture(msaa_desc);
+    resources_.msaa_color_view_ = resources_.msaa_color_texture_.createView();
 
     //----------------------------------
     // Color texture

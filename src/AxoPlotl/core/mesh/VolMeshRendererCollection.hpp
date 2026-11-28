@@ -44,23 +44,8 @@ public:
             _data.vertices_positions,
             _data.cells_indices,
             _data.cells_centers,
-            _data.halffaces_normals);
-
-        vertex_renderer_.enabled() = false;
-        edge_renderer_.enabled() = false;
-        face_renderer_.enabled() = false;
-        cell_renderer_.enabled() = false;
-        if (_data.mesh.n_cells() > 0) {
-            cell_renderer_.enabled() = true;
-        } else if (_data.mesh.n_faces() > 0) {
-            face_renderer_.enabled() = true;
-            edge_renderer_.enabled() = true;
-        } else if (_data.mesh.n_edges() > 0) {
-            edge_renderer_.enabled() = true;
-            vertex_renderer_.enabled() = true;
-        } else if (_data.mesh.n_vertices() > 0) {
-            vertex_renderer_.enabled() = true;
-        }
+            _data.halffaces_normals,
+            _data.mesh_bits.c_bits());
     }
 
     void cleanup() {

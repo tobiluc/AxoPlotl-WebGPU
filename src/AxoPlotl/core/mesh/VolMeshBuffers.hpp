@@ -3,6 +3,7 @@
 #include "AxoPlotl/rendering/wgpu_commons.hpp"
 #include <AxoPlotl/typedefs/ovm.hpp>
 #include <AxoPlotl/rendering/renderers/RendererBase.hpp>
+#include "VolMeshBits.hpp"
 
 namespace AxoPlotl::internal
 {
@@ -48,9 +49,9 @@ private:
     Flags flags_;
 
 public:
-    VolMeshBuffers() {}
-
-    VolMeshBuffers(VolMesh&& _mesh) : mesh(std::move(_mesh))
+    VolMeshBuffers(std::shared_ptr<VolMesh> _mesh) :
+        mesh(std::move(_mesh)),
+        mesh_bits(mesh)
     {};
 
     VolMeshBuffers(const VolMeshBuffers&) = delete;
@@ -61,7 +62,7 @@ public:
     }
 
     Position position(OVM::VH _vh) const {
-        const auto& p = mesh.point(_vh);
+        const auto& p = mesh->point(_vh);
         return Position(p[0], p[1], p[2], 1);
     }
 
@@ -69,7 +70,8 @@ public:
         const wgpu::Device& _device,
         const Flags& _flags = default_flags);
 
-    VolMesh mesh;
+    std::shared_ptr<VolMesh> mesh;
+    VolMeshBits mesh_bits;
     BufferData<Position> vertices_positions;
     BufferData<Position> edges_centers;
     BufferData<Position> faces_centers;
