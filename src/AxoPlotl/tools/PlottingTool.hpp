@@ -1,9 +1,9 @@
 #pragma once
-#include <AxoPlotl/core/AxoPlotl_fwd.hpp>
+#include "InspectorTool.hpp"
 
-namespace AxoPlotl::PlottingTool
+namespace AxoPlotl::gui
 {
 
-    void draw_ui(Application* _app);
+InspectorTool PlottingTool();
 
 }

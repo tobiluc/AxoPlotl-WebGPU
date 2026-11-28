@@ -7,13 +7,18 @@
 #include <AxoPlotl/gui/fonts.hpp>
 #include "misc/cpp/imgui_stdlib.h"
 
-namespace AxoPlotl::ScenesControlTool
+namespace AxoPlotl::gui
 {
 
 static int target_index = -1;
 
-void draw_ui(Application* _app)
+InspectorTool ScenesControlTool()
 {
+    static InspectorTool tool;
+    tool.name = "Scenes";
+    tool.icon = ICON_FA_LAYER_GROUP;
+    tool.inspector_callback = [](Application* _app)
+    {
     if (ImGui::BeginTabBar("Scenes")) {
         const uint32_t app_target_index = _app->selected_scene_index();
         const bool switch_requested = target_index != app_target_index;
@@ -83,6 +88,9 @@ void draw_ui(Application* _app)
 
         ImGui::EndTabBar();
     }
+    };
+    return tool;
 }
+
 
 }

@@ -5,7 +5,7 @@
 #include <ibex/ibex.hpp>
 #include <AxoPlotl/gui/fonts.hpp>
 
-namespace AxoPlotl::PlottingTool
+namespace AxoPlotl::gui
 {
 
 struct Input
@@ -21,8 +21,13 @@ static Input input_;
 static std::unordered_map<int,Input> objects_;
 static int selected_id_ = -1;
 
-void draw_ui(Application* _app)
+InspectorTool PlottingTool()
 {
+    static InspectorTool tool;
+    tool.name = "Plotting";
+    tool.icon = ICON_FA_CHART_LINE;
+    tool.inspector_callback = [](Application* _app)
+    {
     if (ImGui::BeginMenu("Modify")) {
         for (auto& obj : _app->scene().get_objects()) {
             if (objects_.contains(obj->id())) {
@@ -96,6 +101,8 @@ void draw_ui(Application* _app)
             objects_[obj->id()] = input_;
         }
     }
+    };
+    return tool;
 }
 
 }

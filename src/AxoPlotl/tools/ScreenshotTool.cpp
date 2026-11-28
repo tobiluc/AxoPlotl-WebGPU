@@ -6,7 +6,7 @@
 #include <AxoPlotl/core/Application.hpp>
 #include <AxoPlotl/AxoPlotl.hpp>
 
-namespace AxoPlotl::ScreenshotTool
+namespace AxoPlotl::gui
 {
 
 static constexpr uint32_t MAX_SIZE = 8000;
@@ -14,8 +14,14 @@ static std::filesystem::path filepath = "AxoPlotl_Screenshot.png";
 static ViewSize size = {512, 512};
 static bool transparent_background = false;
 
-void draw_ui(Application* _app)
+
+InspectorTool ScreenshotTool()
 {
+    static InspectorTool tool;
+    tool.name = "Screenshot";
+    tool.icon = ICON_FA_IMAGE;
+    tool.inspector_callback = [](Application* _app)
+    {
     const auto& viewport = _app->viewport();
     Vec2 sizef = size.to_vec2();
     gui::InputSlider2("Size",
@@ -60,6 +66,8 @@ void draw_ui(Application* _app)
         }
         ImGuiFileDialog::Instance()->Close();
     }
+    };
+    return tool;
 }
 
 }

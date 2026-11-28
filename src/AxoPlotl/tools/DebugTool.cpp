@@ -9,11 +9,16 @@
 #include <AxoPlotl/gui/fonts.hpp>
 #include <AxoPlotl/input/Mouse.hpp>
 
-namespace AxoPlotl::DebugTool
+namespace AxoPlotl::gui
 {
 
-void draw_ui(Application* _app)
+InspectorTool DebugTool()
 {
+    static InspectorTool tool;
+    tool.name = "Debug";
+    tool.icon = ICON_FA_BUG;
+    tool.inspector_callback = [](Application* _app)
+    {
     if (ImGui::CollapsingHeader("Performance"))
     {
         ImGui::Text("%f MB", AxoPlotl::memory_usage_mb());
@@ -50,5 +55,8 @@ void draw_ui(Application* _app)
         ImGui::Text("NDC: (%f, %f, %f)", p.ndc.x, p.ndc.y, p.ndc.z);
         ImGui::Text("f: %f", p.function_value);
     }
+    };
+    return tool;
 }
+
 }

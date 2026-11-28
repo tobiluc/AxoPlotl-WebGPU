@@ -16,9 +16,9 @@ int main()
 
     // Add a custom tool with a name (used as tooltip), icon, and custom callback code.
     tools.push_back(AxoPlotl::gui::InspectorTool{
-        .name = "My AxoPlotl Tool",
-        .icon = ICON_FA_FISH,
-        .callback = [&](AxoPlotl::Application* app)
+        .name = "Random Points",
+        .icon = ICON_FA_CLOUD,
+        .inspector_callback = [&](AxoPlotl::Application* app)
         {
             if (ImGui::Button("Generate Random Points")) {
                 if (my_mesh_obj) {my_mesh_obj->deleted() = true;}
@@ -29,8 +29,8 @@ int main()
 
                 std::random_device rd;
                 std::mt19937 gen(rd());
-                std::uniform_real_distribution<double> pos_dist(-100.0, 100.0);
-                std::uniform_int_distribution<int> prop_dist(-50, 50);
+                std::uniform_real_distribution<double> pos_dist(-250.0, 250.0);
+                std::uniform_int_distribution<int> prop_dist(-25, 25);
 
                 for (int i = 0; i < num_points; ++i) {
                      AxoPlotl::OVMVec3 p(

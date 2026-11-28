@@ -9,7 +9,13 @@ void VolMeshBuffers::create_buffers(
 {
     this->flags_ = _flags;
 
+#if 0
     std::ostream& os = std::cout;
+#else
+    struct NullOS {
+        void operator<<(const char* _c) {}
+    } os;
+#endif
 
     // Positions
     os << "Vertex Position Buffer...\n";

@@ -10,15 +10,20 @@
 #include "AxoPlotl/core/objects/SphericalHarmonicsObject.hpp"
 #include "AxoPlotl/core/objects/TetrahedronObject.hpp"
 
-namespace AxoPlotl::ObjectsControlTool
+namespace AxoPlotl::gui
 {
 
 static int info_object_id_ = -1;
 static int settings_object_id_ = -1;
 static int properties_object_id_ = -1;
 
-void draw_ui(Application* _app)
+InspectorTool ObjectsControlTool()
 {
+    static InspectorTool tool;
+    tool.name = "Objects";
+    tool.icon = ICON_FA_SLIDERS;
+    tool.inspector_callback = [](Application *_app)
+    {
     // Add new Object
     if (ImGui::BeginMenu("Add Object")) {
         if (ImGui::MenuItem("Load Mesh")) {
@@ -231,6 +236,8 @@ void draw_ui(Application* _app)
     } else {
         properties_object_id_ = -1;
     }
+    };
+    return tool;
 }
 
 }
