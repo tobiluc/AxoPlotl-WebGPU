@@ -275,6 +275,8 @@ void OpenVolumeMeshObject::draw_selected_ui()
             prop_vis_.draw_property_visualization_settings_menu_ui(renderers_);
 
             ImGui::EndTabItem();
+        } else {
+            ImGui::SetItemTooltip("Propery Visualization");
         }
         
         //----------------
@@ -284,6 +286,8 @@ void OpenVolumeMeshObject::draw_selected_ui()
         {
             prop_vis_.draw_mesh_properties_ui(mesh());
             ImGui::EndTabItem();
+        } else {
+            ImGui::SetItemTooltip("Mesh Properties");
         }
 
         //----------------
@@ -341,6 +345,8 @@ void OpenVolumeMeshObject::draw_selected_ui()
                 ImGui::EndMenu();
             }
             ImGui::EndTabItem();
+        } else {
+            ImGui::SetItemTooltip("Compute Properties");
         }
 
         //----------------
@@ -350,11 +356,32 @@ void OpenVolumeMeshObject::draw_selected_ui()
         {
             pick_mode_ = PickMode::MINECRAFT;
 
+            // Save/Load Options
+            if (ImGui::Button(ICON_FA_FILE_EXPORT)) {
+                IGFD::FileDialogConfig config;
+                config.path = "/";
+                ImGuiFileDialog::Instance()->OpenDialog(
+                    "SaveRegionDialogKey", "Choose File",
+                    "files (*.json){.json}",
+                    config);
+            }
+            ImGui::SetItemTooltip("Save");
+            ImGui::SameLine();
+            if (ImGui::Button(ICON_FA_FILE_IMPORT)) {
+                IGFD::FileDialogConfig config;
+                config.path = "/";
+                ImGuiFileDialog::Instance()->OpenDialog(
+                    "LoadRegionDialogKey", "Choose File",
+                    "files (*.json){.json}",
+                    config);
+            }
+            ImGui::SetItemTooltip("Load");
+
             // Display #Active Cells
             auto& bits = buffers_.mesh_bits.c_bits();
-            ImGui::Text("Region: %zu/%zu", bits.popcount(), bits.num_bits());
+            ImGui::Text("Cells in Region: %zu/%zu", bits.popcount(), bits.num_bits());
 
-            if (ImGui::Button("Set from Selected Prop")) {
+            if (prop_vis_.has_prop_selected() && ImGui::Button("Set from Selected Prop")) {
                 set_mesh_region_from_selected_prop();
                 renderers_.cell_renderer().enabled() = true;
             }
@@ -448,27 +475,9 @@ void OpenVolumeMeshObject::draw_selected_ui()
                 bits.write_all_bits(gpu_context.device, true);
             }
 
-            // Save/Load Options
-            ImGui::Separator();
-            if (ImGui::Button("Store Region to File")) {
-                IGFD::FileDialogConfig config;
-                config.path = "/";
-                ImGuiFileDialog::Instance()->OpenDialog(
-                    "SaveRegionDialogKey", "Choose File",
-                    "files (*.json){.json}",
-                    config);
-            }
-            ImGui::SameLine();
-            if (ImGui::Button("Load Region from File")) {
-                IGFD::FileDialogConfig config;
-                config.path = "/";
-                ImGuiFileDialog::Instance()->OpenDialog(
-                    "LoadRegionDialogKey", "Choose File",
-                    "files (*.json){.json}",
-                    config);
-            }
-
             ImGui::EndTabItem();
+        } else {
+            ImGui::SetItemTooltip("Region");
         }
 
         ImGui::EndTabBar();
