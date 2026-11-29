@@ -13,6 +13,11 @@ public:
     void render_ui() override;
 
     void set_default_settings() override;
+
+    bool is_visible(size_t _index) const override {
+        return true;
+    };
+
 private:
     Vector3Renderer& renderer_;
 };

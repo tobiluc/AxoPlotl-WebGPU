@@ -49,29 +49,36 @@ bool OpenVolumeMeshObject::on_mouse_just_pressed(const Picker::Pixel& _p, const 
             }
             break;
         }
-        case PickMode::MINECRAFT_ADD:
+        case PickMode::MINECRAFT:
         {
-            buffers_.mesh_bits.enable_buffer_write();
-            if (_p.entity.entity_type == Picker::EntityType::CELL) {
-                OVM::CH ch(_p.entity.entity_index);
-                if (ch.is_valid()) {
-                    for (auto ch2 : mesh().cell_cells(ch)) {
-                        buffers_.mesh_bits.set_cell_bit(ch2, true);
+            switch(minecraft_state_.mode)
+            {
+            case MinecraftState::Mode::ADD:
+            {
+                buffers_.mesh_bits.enable_buffer_write();
+                if (_p.entity.entity_type == Picker::EntityType::CELL) {
+                    OVM::CH ch(_p.entity.entity_index);
+                    if (ch.is_valid()) {
+                        for (auto ch2 : mesh().cell_cells(ch)) {
+                            buffers_.mesh_bits.set_cell_bit(ch2, true);
+                        }
                     }
                 }
+                break;
             }
-            break;
-        }
-        case PickMode::MINECRAFT_SUB:
-        {
-            buffers_.mesh_bits.enable_buffer_write();
-            if (_p.entity.entity_type == Picker::EntityType::CELL) {
-                OVM::CH ch(_p.entity.entity_index);
-                if (ch.is_valid()) {
-                    buffers_.mesh_bits.set_cell_bit(ch, false);
+            case MinecraftState::Mode::SUB:
+            {
+                 buffers_.mesh_bits.enable_buffer_write();
+                if (_p.entity.entity_type == Picker::EntityType::CELL) {
+                    OVM::CH ch(_p.entity.entity_index);
+                    if (ch.is_valid()) {
+                        buffers_.mesh_bits.set_cell_bit(ch, false);
+                    }
                 }
+                break;
             }
-            break;
+            default: break;
+            }
         }
         default: break;
     }
@@ -143,165 +150,307 @@ void OpenVolumeMeshObject::draw_info_ui()
         bbox_.max()[0], bbox_.max()[1], bbox_.max()[2]);
 }
 
-void OpenVolumeMeshObject::draw_selected_ui()
+void OpenVolumeMeshObject::set_mesh_region_from_selected_prop()
 {
-    static const char* modes[]{"Property Selection","Dilation","Erosion"};
-    int mode = static_cast<int>(pick_mode_);
-    if (ImGui::Combo("Mode", &mode, modes, 3)) {
-        pick_mode_ = static_cast<PickMode>(mode);
-    }
-    const auto& gpu_context = scene()->app()->gpu_context();
-
-    switch(pick_mode_)
+    if (!prop_vis_.has_prop_selected()) {return;}
+    const auto& device = scene()->app()->gpu_context().device;
+    auto p = prop_vis_.selected_prop_info().value();
+    switch (p.entity_type) {
+    case OpenVolumeMesh::EntityType::Vertex:
     {
-    case PickMode::PROP_VIS:
-    {
-        if (ImGui::BeginTabBar("##xx"))
-        {
-            if (ImGui::BeginTabItem(ICON_FA_EYE_DROPPER))
-            {
-                if (ImGui::BeginMenu("Select Property")) {
-                    if (auto p = prop_vis_.draw_property_selection_menu_ui(mesh())) {
-                        visualize_property(p->name, p->entity_type, p->type_name);
-                    }
-                    ImGui::EndMenu();
+        buffers_.mesh_bits.disable_buffer_write();
+        buffers_.mesh_bits.c_bits().write_all_bits(device, false);
+        for (OVM::VH vh : mesh().vertices()) {
+            bool v = prop_vis_.prop<OVM::Entity::Vertex>().settings_->is_visible(vh.idx());
+            if (v) {
+                for (OVM::CH ch : mesh().vertex_cells(vh)) {
+                    buffers_.mesh_bits.set_cell_bit(ch, v);
                 }
-                prop_vis_.draw_property_visualization_settings_menu_ui(renderers_);
-                ImGui::EndTabItem();
             }
-            if (mesh().n_persistent_props<OVM::Entity::Mesh>() && ImGui::BeginTabItem(ICON_FA_GLOBE))
-            {
-                prop_vis_.draw_mesh_properties_ui(mesh());
-                ImGui::EndTabItem();
-            }
-            if (ImGui::BeginTabItem(ICON_FA_CALCULATOR))
-            {
-                if (mesh().n_vertices()>0 && ImGui::BeginMenu("Vertices")){
-                    if (ImGui::MenuItem("Vertex Index")) {
-                        add_entity_index_prop<OpenVolumeMesh::Entity::Vertex>(mesh());
-                    }
-                    if (ImGui::MenuItem("Vertex Valence")) {
-                        add_vertex_valence_prop(mesh());
-                    }
-                    ImGui::EndMenu();
-                }
-                if (mesh().n_edges()>0 && ImGui::BeginMenu("Edges")){
-                    if (ImGui::MenuItem("Edge Index")) {
-                        add_entity_index_prop<OpenVolumeMesh::Entity::Edge>(mesh());
-                    }
-                    if (ImGui::MenuItem("Edge Valence")) {
-                        add_edge_valence_prop(mesh());
-                    }
-                    ImGui::EndMenu();
-                }
-                if (mesh().n_halfedges()>0 && ImGui::BeginMenu("Halfedges")){
-                    if (ImGui::MenuItem("Halfedge Index")) {
-                        add_entity_index_prop<OpenVolumeMesh::Entity::HalfEdge>(mesh());
-                    }
-                    ImGui::EndMenu();
-                }
-                if (mesh().n_faces()>0 && ImGui::BeginMenu("Faces")){
-                    if (ImGui::MenuItem("Face Index")) {
-                        add_entity_index_prop<OpenVolumeMesh::Entity::Face>(mesh());
-                    }
-                    ImGui::EndMenu();
-                }
-                if (mesh().n_halffaces()>0 && ImGui::BeginMenu("Halffaces")){
-                    if (ImGui::MenuItem("Halfface Index")) {
-                        add_entity_index_prop<OpenVolumeMesh::Entity::HalfFace>(mesh());
-                    }
-                    if (ImGui::MenuItem("Halfface Boundary")) {
-                        auto p = mesh().request_halfface_property<bool>("AxoPlotl::Boundary");
-                        mesh().set_persistent(p);
-                        for (OVM::HFH hfh : mesh().halffaces()) {
-                            p[hfh] = mesh().is_boundary(hfh);
-                        }
-                    }
-                    ImGui::EndMenu();
-                }
-                if (mesh().n_cells()>0 && ImGui::BeginMenu("Cells")) {
-                    if (ImGui::MenuItem("Cell Index")) {
-                        add_entity_index_prop<OpenVolumeMesh::Entity::Cell>(mesh());
-                    }
-                    ImGui::EndMenu();
-                }
-                ImGui::EndTabItem();
-            }
-            ImGui::EndTabBar();
         }
+        buffers_.mesh_bits.enable_buffer_write();
+        buffers_.mesh_bits.c_bits().write_data(device);
         break;
     }
-    case PickMode::MINECRAFT_ADD:
-    case PickMode::MINECRAFT_SUB:
+    case OpenVolumeMesh::EntityType::Edge:
     {
-        auto& bits = buffers_.mesh_bits.c_bits();
-        ImGui::Text("%zu/%zu", bits.popcount(), bits.num_bits());
-        if (pick_mode_ == PickMode::MINECRAFT_ADD && ImGui::Button("Grow k-Ring")) {
-            bits.disable_buffer_write();
-            int k = std::max(minecraft_state_.k_ring, 1);
-            auto frontier = mesh().create_private_cell_property<bool>("", false);
-            for (OVM::CH ch : mesh().cells()) {
-                frontier[ch] = bits.read_bit(ch.uidx());
-            }
-            while (k > 0) {
-                auto next_frontier = mesh().create_private_cell_property<bool>("", false);
-                for (OVM::CH ch : mesh().cells()) {
-                    if (frontier[ch]) {
-                        for (OVM::CH ch2 : mesh().cell_cells(ch)) {
-                            if (!bits.read_bit(ch2.uidx())) {
-                                bits.write_bit(gpu_context.device, ch2.uidx(), true);
-                                next_frontier[ch2] = true;
-                            }
-                        }
-                    }
+        buffers_.mesh_bits.disable_buffer_write();
+        buffers_.mesh_bits.c_bits().write_all_bits(device, false);
+        for (OVM::EH eh : mesh().edges()) {
+            bool v = prop_vis_.prop<OVM::Entity::Edge>().settings_->is_visible(eh.idx());
+            if (v) {
+                for (OVM::CH ch : mesh().edge_cells(eh)) {
+                    buffers_.mesh_bits.set_cell_bit(ch, v);
                 }
-                frontier = std::move(next_frontier);
-                --k;
             }
-            bits.enable_buffer_write();
-            bits.write_data(gpu_context.device);
-        } else if (pick_mode_ == PickMode::MINECRAFT_SUB && ImGui::Button("Shrink k-Ring")) {
-            bits.disable_buffer_write();
-            int k = std::clamp(minecraft_state_.k_ring, 1, 5);
-            while (k > 0) {
-                std::vector<OVM::CH> to_remove;
-                for (OVM::CH ch : mesh().cells()) {
-                    if (!bits.read_bit(ch.uidx())) {continue;} // already eroded
-                    bool boundary = mesh().is_boundary(ch);
-                    // Check whether any neighboring cell is eroded.
-                    if (!boundary) {
-                        for (OVM::CH ch2 : mesh().cell_cells(ch)) {
-                            if (!bits.read_bit(ch2.uidx())) {
-                                boundary = true;
-                                break;
-                            }
-                        }
-                    }
-                    if (boundary) {to_remove.push_back(ch);}
+        }
+        buffers_.mesh_bits.enable_buffer_write();
+        buffers_.mesh_bits.c_bits().write_data(device);
+        break;
+    }
+    case OpenVolumeMesh::EntityType::HalfEdge:
+    {
+        buffers_.mesh_bits.disable_buffer_write();
+        buffers_.mesh_bits.c_bits().write_all_bits(device, false);
+        for (OVM::HEH heh : mesh().halfedges()) {
+            bool v = prop_vis_.prop<OVM::Entity::HalfEdge>().settings_->is_visible(heh.idx());
+            if (v) {
+                for (OVM::CH ch : mesh().halfedge_cells(heh)) {
+                    buffers_.mesh_bits.set_cell_bit(ch, v);
                 }
-                // Apply removals
-                for (OVM::CH ch : to_remove) {
-                    bits.write_bit(gpu_context.device, ch.uidx(), false);
-                }
-                --k;
             }
-            bits.enable_buffer_write();
-            bits.write_data(gpu_context.device);
         }
-        ImGui::SameLine();
-        if (ImGui::InputInt("k", &minecraft_state_.k_ring)) {
-            minecraft_state_.k_ring = std::max(minecraft_state_.k_ring, 1);
+        buffers_.mesh_bits.enable_buffer_write();
+        buffers_.mesh_bits.c_bits().write_data(device);
+        break;
+    }
+    case OpenVolumeMesh::EntityType::Face:
+    {
+        buffers_.mesh_bits.disable_buffer_write();
+        buffers_.mesh_bits.c_bits().write_all_bits(device, false);
+        for (OVM::FH fh : mesh().faces()) {
+            bool v = prop_vis_.prop<OVM::Entity::Face>().settings_->is_visible(fh.idx());
+            if (v) {
+                for (OVM::CH ch : mesh().face_cells(fh)) {
+                    buffers_.mesh_bits.set_cell_bit(ch, v);
+                }
+            }
         }
-        if (ImGui::Button("Invert")) {
-            bits.invert_all_bits(gpu_context.device);
+        buffers_.mesh_bits.enable_buffer_write();
+        buffers_.mesh_bits.c_bits().write_data(device);
+        break;
+    }
+    case OpenVolumeMesh::EntityType::HalfFace:
+    {
+        buffers_.mesh_bits.disable_buffer_write();
+        buffers_.mesh_bits.c_bits().write_all_bits(device, false);
+        for (OVM::HFH hfh : mesh().halffaces()) {
+            bool v = prop_vis_.prop<OVM::Entity::HalfFace>().settings_->is_visible(hfh.idx());
+            if (v) {
+                OVM::CH ch = mesh().incident_cell(hfh);
+                buffers_.mesh_bits.set_cell_bit(ch, v);
+                ch = mesh().incident_cell(hfh.opposite_handle());
+                buffers_.mesh_bits.set_cell_bit(ch, v);
+            }
         }
-        ImGui::SameLine();
-        if (ImGui::Button("Reset")) {
-            bits.write_all_bits(gpu_context.device, true);
+        buffers_.mesh_bits.enable_buffer_write();
+        buffers_.mesh_bits.c_bits().write_data(device);
+        break;
+    }
+    case OpenVolumeMesh::EntityType::Cell:
+    {
+        buffers_.mesh_bits.disable_buffer_write();
+        for (OVM::CH ch : mesh().cells()) {
+            buffers_.mesh_bits.set_cell_bit(ch, prop_vis_.prop<OVM::Entity::Cell>().settings_->is_visible(ch.idx()));
         }
+        buffers_.mesh_bits.enable_buffer_write();
+        buffers_.mesh_bits.c_bits().write_data(device);
         break;
     }
     default: break;
+    }
+}
+
+void OpenVolumeMeshObject::draw_selected_ui()
+{
+    const auto& gpu_context = scene()->app()->gpu_context();
+    const auto& device = gpu_context.device;
+
+    if (ImGui::BeginTabBar("##xx"))
+    {
+        pick_mode_ = PickMode::PROP_VIS;
+
+        //----------------
+        // Prop Vis
+        //----------------
+        if (ImGui::BeginTabItem(ICON_FA_EYE_DROPPER))
+        {
+            if (ImGui::BeginMenu("Select Property")) {
+                if (auto p = prop_vis_.draw_property_selection_menu_ui(mesh())) {
+                    visualize_property(p->name, p->entity_type, p->type_name);
+                }
+                ImGui::EndMenu();
+            }
+            prop_vis_.draw_property_visualization_settings_menu_ui(renderers_);
+
+            ImGui::EndTabItem();
+        }
+        
+        //----------------
+        // See Mesh Props
+        //----------------
+        if (mesh().n_persistent_props<OVM::Entity::Mesh>() && ImGui::BeginTabItem(ICON_FA_GLOBE))
+        {
+            prop_vis_.draw_mesh_properties_ui(mesh());
+            ImGui::EndTabItem();
+        }
+
+        //----------------
+        // Calculate Props
+        //----------------
+        if (ImGui::BeginTabItem(ICON_FA_CALCULATOR))
+        {
+            if (mesh().n_vertices()>0 && ImGui::BeginMenu("Vertices")){
+                if (ImGui::MenuItem("Vertex Index")) {
+                    add_entity_index_prop<OpenVolumeMesh::Entity::Vertex>(mesh());
+                }
+                if (ImGui::MenuItem("Vertex Valence")) {
+                    add_vertex_valence_prop(mesh());
+                }
+                ImGui::EndMenu();
+            }
+            if (mesh().n_edges()>0 && ImGui::BeginMenu("Edges")){
+                if (ImGui::MenuItem("Edge Index")) {
+                    add_entity_index_prop<OpenVolumeMesh::Entity::Edge>(mesh());
+                }
+                if (ImGui::MenuItem("Edge Valence")) {
+                    add_edge_valence_prop(mesh());
+                }
+                ImGui::EndMenu();
+            }
+            if (mesh().n_halfedges()>0 && ImGui::BeginMenu("Halfedges")){
+                if (ImGui::MenuItem("Halfedge Index")) {
+                    add_entity_index_prop<OpenVolumeMesh::Entity::HalfEdge>(mesh());
+                }
+                ImGui::EndMenu();
+            }
+            if (mesh().n_faces()>0 && ImGui::BeginMenu("Faces")){
+                if (ImGui::MenuItem("Face Index")) {
+                    add_entity_index_prop<OpenVolumeMesh::Entity::Face>(mesh());
+                }
+                ImGui::EndMenu();
+            }
+            if (mesh().n_halffaces()>0 && ImGui::BeginMenu("Halffaces")){
+                if (ImGui::MenuItem("Halfface Index")) {
+                    add_entity_index_prop<OpenVolumeMesh::Entity::HalfFace>(mesh());
+                }
+                if (ImGui::MenuItem("Halfface Boundary")) {
+                    auto p = mesh().request_halfface_property<bool>("AxoPlotl::Boundary");
+                    mesh().set_persistent(p);
+                    for (OVM::HFH hfh : mesh().halffaces()) {
+                        p[hfh] = mesh().is_boundary(hfh);
+                    }
+                }
+                ImGui::EndMenu();
+            }
+            if (mesh().n_cells()>0 && ImGui::BeginMenu("Cells")) {
+                if (ImGui::MenuItem("Cell Index")) {
+                    add_entity_index_prop<OpenVolumeMesh::Entity::Cell>(mesh());
+                }
+                ImGui::EndMenu();
+            }
+            ImGui::EndTabItem();
+        }
+
+        //----------------
+        // Mesh Regions
+        //----------------
+        if (ImGui::BeginTabItem(ICON_FA_SHAPES))
+        {
+            pick_mode_ = PickMode::MINECRAFT;
+
+            // Display #Active Cells
+            auto& bits = buffers_.mesh_bits.c_bits();
+            ImGui::Text("Region: %zu/%zu", bits.popcount(), bits.num_bits());
+
+            if (ImGui::Button("Set from Selected Prop")) {
+                set_mesh_region_from_selected_prop();
+                renderers_.cell_renderer().enabled() = true;
+            }
+
+            // Choose Add/Subtract Mode
+            static const char* modes[]{ICON_FA_EXPAND " Grow Region",ICON_FA_COMPRESS " Shrink Region"};
+            int mode = static_cast<int>(minecraft_state_.mode);
+            if (ImGui::Combo("Click Mode", &mode, modes, 2)) {
+                minecraft_state_.mode = static_cast<MinecraftState::Mode>(mode);
+            }
+
+            // Set individual Bits
+            {
+                if (ImGui::InputInt("Set Cell", &minecraft_state_.cell_index)) {
+                    minecraft_state_.cell_index = std::clamp<uint32_t>(minecraft_state_.cell_index, 0u, mesh().n_cells());
+                }
+                ImGui::SameLine();
+                bool cell_bit = buffers_.mesh_bits.c_bits().read_bit(minecraft_state_.cell_index);
+                if (ImGui::Checkbox("Bit", &cell_bit)) {
+                    buffers_.mesh_bits.enable_buffer_write();
+                    buffers_.mesh_bits.c_bits().write_bit(device, minecraft_state_.cell_index, cell_bit);
+                }
+            }
+            ImGui::Separator();
+
+            if (minecraft_state_.mode == MinecraftState::Mode::ADD && ImGui::Button("Grow k-Ring"))
+            {
+                // Grow Region
+                bits.disable_buffer_write();
+                int k = std::max(minecraft_state_.k_ring, 1);
+                auto frontier = mesh().create_private_cell_property<bool>("", false);
+                for (OVM::CH ch : mesh().cells()) {
+                    frontier[ch] = bits.read_bit(ch.uidx());
+                }
+                while (k > 0) {
+                    auto next_frontier = mesh().create_private_cell_property<bool>("", false);
+                    for (OVM::CH ch : mesh().cells()) {
+                        if (frontier[ch]) {
+                            for (OVM::CH ch2 : mesh().cell_cells(ch)) {
+                                if (!bits.read_bit(ch2.uidx())) {
+                                    bits.write_bit(gpu_context.device, ch2.uidx(), true);
+                                    next_frontier[ch2] = true;
+                                }
+                            }
+                        }
+                    }
+                    frontier = std::move(next_frontier);
+                    --k;
+                }
+                bits.enable_buffer_write();
+                bits.write_data(gpu_context.device);
+            } else if (minecraft_state_.mode == MinecraftState::Mode::SUB && ImGui::Button("Shrink k-Ring")) {
+                // Shrink Region
+                bits.disable_buffer_write();
+                int k = std::clamp(minecraft_state_.k_ring, 1, 5);
+                while (k > 0) {
+                    std::vector<OVM::CH> to_remove;
+                    for (OVM::CH ch : mesh().cells()) {
+                        if (!bits.read_bit(ch.uidx())) {continue;} // already eroded
+                        bool boundary = mesh().is_boundary(ch);
+                        // Check whether any neighboring cell is eroded.
+                        if (!boundary) {
+                            for (OVM::CH ch2 : mesh().cell_cells(ch)) {
+                                if (!bits.read_bit(ch2.uidx())) {
+                                    boundary = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (boundary) {to_remove.push_back(ch);}
+                    }
+                    // Apply removals
+                    for (OVM::CH ch : to_remove) {
+                        bits.write_bit(gpu_context.device, ch.uidx(), false);
+                    }
+                    --k;
+                }
+                bits.enable_buffer_write();
+                bits.write_data(gpu_context.device);
+            }
+            ImGui::SameLine();
+            if (ImGui::InputInt("k", &minecraft_state_.k_ring)) {
+                minecraft_state_.k_ring = std::max(minecraft_state_.k_ring, 1);
+            }
+            ImGui::Separator();
+            if (ImGui::Button("Invert")) {
+                bits.invert_all_bits(gpu_context.device);
+            }
+            ImGui::Separator();
+            if (ImGui::Button("Reset")) {
+                bits.write_all_bits(gpu_context.device, true);
+            }
+
+            ImGui::EndTabItem();
+        }
+
+        ImGui::EndTabBar();
     }
 }
 

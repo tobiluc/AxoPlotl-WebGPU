@@ -109,8 +109,12 @@ public:
         renderer_->color_map().set_coolwarm();
         renderer_->property_filter_options().scalar_range = {
             hist_.min(), hist_.max()
+        };
+    }
+
+    bool is_visible(size_t _index) const override {
+        return matches(hist_.data()[_index], renderer_->property_filter_options());
     };
-}
 
 private:
     HistogramIT<IT> hist_;

@@ -167,6 +167,10 @@ public:
         return static_cast<int>(_val);
     }
 
+    const std::vector<bool>& data_vector() const {
+        return prop_->data_vector();
+    }
+
 protected:
     OVM::PropertyStorageT<bool>* prop_;
 
@@ -254,6 +258,10 @@ public:
                      bucket_count(_b), 100.0f*bucket_rel_count(_b));
         }
         return buf;
+    }
+
+    const IT* data() const {
+        return prop_->data();
     }
 
 protected:
@@ -344,6 +352,10 @@ public:
                  bucket_count(_b),
                  100.0f*bucket_rel_count(_b));
         return buf;
+    }
+
+    const FT* data() const {
+        return prop_->data();
     }
 
 protected:

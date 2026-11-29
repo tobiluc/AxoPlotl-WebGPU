@@ -42,6 +42,12 @@ public:
     template<> Property<OVM::Entity::HalfFace>& prop<OVM::Entity::HalfFace>() {return hf_prop_;}
     template<> Property<OVM::Entity::Cell>& prop<OVM::Entity::Cell>() {return c_prop_;}
 
+    const std::optional<PropInfo>& selected_prop_info() const {
+        return selected_prop_info_;
+    }
+
+    bool has_prop_selected() const {return selected_prop_info_.has_value();}
+
     std::vector<OVM::PropertyStorageBase*> visualized_props() const
     {
         std::vector<OVM::PropertyStorageBase*> props;

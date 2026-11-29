@@ -16,12 +16,15 @@ class OpenVolumeMeshObject : public ObjectBase
 protected:
     enum class PickMode {
         PROP_VIS,
-        MINECRAFT_ADD,
-        MINECRAFT_SUB
+        MINECRAFT
     } pick_mode_ = PickMode::PROP_VIS;
     struct MinecraftState
     {
+        enum class Mode {
+            ADD, SUB
+        } mode;
         int k_ring = 1;
+        int cell_index = 0;
     } minecraft_state_;
     bool request_pick_popup_ = false;
     Picker::Pixel picked_pixel_;
@@ -82,6 +85,9 @@ public:
     const std::optional<std::filesystem::path>& filepath() const {
         return filepath_;
     }
+
+private:
+    void set_mesh_region_from_selected_prop();
 };
 
 }

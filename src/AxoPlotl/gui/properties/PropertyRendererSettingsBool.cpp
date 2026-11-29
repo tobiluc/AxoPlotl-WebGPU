@@ -68,4 +68,9 @@ void PropertySettingsBool::set_default_settings() {
     changed_ = true;
 }
 
+bool PropertySettingsBool::is_visible(size_t _index) const
+{
+    return (show_false_ && !hist_.data_vector()[_index]) || (show_true_ && hist_.data_vector()[_index]);
+}
+
 }

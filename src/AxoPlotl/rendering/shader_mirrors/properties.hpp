@@ -1,5 +1,6 @@
 #pragma once
 #include <AxoPlotl/typedefs/glm.hpp>
+#include <iostream>
 
 /**
  * Mirrors assets/shaders/includes/properties.wgsl
@@ -45,6 +46,31 @@ static_assert(offsetof(PropFilterOptions, invert) == 32);
 static_assert(offsetof(PropFilterOptions, scalar_range) == 48);
 static_assert(offsetof(PropFilterOptions, scalar_incl) == 64);
 static_assert(alignof(PropFilterOptions) == 16);
+
+template<typename Scalar>
+bool matches(const Scalar& _value, const PropFilterOptions& _opt) {
+    bool res = false;
+    switch (_opt.filter_mode) {
+    case PropFilterMode::NONE: {
+        return true;
+        break;
+    }
+    case PropFilterMode::INSIDE_RANGE: {
+        res = _value >= _opt.scalar_range[0] && _value <= _opt.scalar_range[1]; 
+        break;
+    }
+    case PropFilterMode::IS_NAN: {
+        res = std::isnan(_value);
+        break;
+    }
+    case PropFilterMode::IS_INF: {
+        res = std::isinf(_value);
+        break;
+    }
+    default: break;
+    }
+    return _opt.invert? !res : res;
+}
 
 using PropContainer = float;
 

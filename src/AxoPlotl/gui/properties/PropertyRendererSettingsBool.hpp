@@ -16,6 +16,8 @@ public:
 
     void set_default_settings() override;
 
+    bool is_visible(size_t _index) const override;
+
 private:
     HistogramBool hist_;
     PropertyRendererBase* renderer_;
