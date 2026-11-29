@@ -5,10 +5,11 @@ namespace AxoPlotl::internal
 {
 
 static constexpr uint32_t msaa_samples = 4;
-inline wgpu::MultisampleState get_multisample_state()
+
+inline wgpu::MultisampleState get_multisample_state(uint32_t _msaa_samples)
 {
     wgpu::MultisampleState multisample{};
-    multisample.count = msaa_samples;
+    multisample.count = _msaa_samples;
     multisample.mask = ~0u;
     multisample.alphaToCoverageEnabled = false;
     return multisample;

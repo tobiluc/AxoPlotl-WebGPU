@@ -48,7 +48,7 @@ void TetObject::draw_selected_ui()
     changed |= ImGui::InputFloat3("C", input_[2].data());
     changed |= ImGui::InputFloat3("D", input_[3].data());
     if (changed) {
-        scene()->app()->gpu_context().queue().writeBuffer(
+        scene()->app()->gpu_context().queue.writeBuffer(
             mesh_data_.vertices_positions.buffer,
             0,
             input_.data(),

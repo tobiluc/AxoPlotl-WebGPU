@@ -75,7 +75,7 @@ void Camera::process_input(float _dt)
                 Quat rot_yaw = glm::angleAxis(-dx, UP);
                 orientation_ = glm::normalize(orientation_ * rot_yaw * rot_pitch);
             }
-            trigger_redraw();
+            trigger_scene_redraw();
         }
     }
 

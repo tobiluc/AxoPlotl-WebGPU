@@ -139,7 +139,7 @@ public:
 
     void zoom_to_box(const BoundingBox& _bbox) {
         camera_.zoom_to_box(_bbox.min(),_bbox.max());
-        trigger_redraw();
+        trigger_scene_redraw();
     }
 
     Application* app() {return app_;}

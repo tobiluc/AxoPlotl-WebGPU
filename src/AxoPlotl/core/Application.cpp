@@ -1,4 +1,3 @@
-#include "AxoPlotl/gui/cursors.hpp"
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include "Application.hpp"
 #include "AxoPlotl/gui/fonts.hpp"
@@ -17,6 +16,8 @@
 #include <imgui_internal.h>
 #include <AxoPlotl/IO/texture_io.hpp>
 #include <AxoPlotl/utils/ScopeExit.hpp>
+#include "AxoPlotl/AxoPlotl.hpp"
+#include "AxoPlotl/gui/cursors.hpp"
 
 #ifdef WEBGPU_BACKEND_WGPU
 #  include <webgpu/wgpu.h>
@@ -117,6 +118,8 @@ void Application::Time::tick()
         ticks_per_second_ = 1.0f / delta_time_;
         seconds_since_last_tick_ -= 1.0f;
     }
+
+    ++tick_counter_;
 }
 
 bool Application::Time::should_update_fixed()
@@ -163,8 +166,8 @@ bool Application::init(Config _cfg)
 
     glfwSetCursorPosCallback(window_, AxoPlotl::internal::mouse_callback);
     glfwSetScrollCallback(window_, AxoPlotl::internal::scroll_callback);
-    glfwSetMouseButtonCallback(window_, [](GLFWwindow*,int,int,int) {trigger_redraw();});
-    glfwSetKeyCallback(window_, [](GLFWwindow*,int,int,int,int) {trigger_redraw();});
+    glfwSetMouseButtonCallback(window_, [](GLFWwindow*,int,int,int) {trigger_scene_redraw();});
+    glfwSetKeyCallback(window_, [](GLFWwindow*,int,int,int,int) {trigger_scene_redraw();});
 
     // Drop Callback -> Drag in Files to load them
     glfwSetDropCallback(window_, [](GLFWwindow* window, int count, const char** paths) {
@@ -219,7 +222,7 @@ bool Application::init(Config _cfg)
     //-----------
     // Cursors
     //-----------
-    cursor_ = gui::load_cursor(config_.cursor.file, config_.cursor.xhot, config_.cursor.yhot);
+    cursor_ = gui::load_cursor(config_.cursor);
 
     std::cout << "AxoPlotlApp initialized." << std::endl;
     initialized_ = true;
@@ -246,8 +249,8 @@ void Application::frame_tick()
     //------------------
     // Frame Maintenance
     //------------------
-    auto frame_cleanup = ScopeExit([&]() noexcept {
-
+    auto frame_cleanup = ScopeExit([&]() noexcept
+    {
         // We take a snapshot of deferred calls such
         // that one deferred call can schedule another one
         // without a concurrent modification exception.
@@ -255,8 +258,7 @@ void Application::frame_tick()
         for (auto& fn : deferred) {
             try {fn();}
             catch (const std::exception& e) {
-                std::cerr << "Deferred call failed: "
-                          << e.what() << '\n';
+                std::cerr << "Deferred call failed: " << e.what() << '\n';
             } catch (...) {
                 std::cerr << "Deferred call failed: unknown exception\n";
             }
@@ -269,24 +271,16 @@ void Application::frame_tick()
         }
     });
 
-    //------------------
-    // Update
-    //------------------
-    if (!should_redraw()) {
-        return;
-    }
+    if (!should_redraw_scene()) {return;}
 
     //------------------
     // Acquire Surface
     //------------------
     wgpu::SurfaceTexture surface_texture{};
 
-    render_context_.surface.getCurrentTexture(
-        &surface_texture
-        );
+    render_context_.surface.getCurrentTexture(&surface_texture);
 
-    if (surface_texture.status !=
-        wgpu::SurfaceGetCurrentTextureStatus::SuccessOptimal)
+    if (surface_texture.status != wgpu::SurfaceGetCurrentTextureStatus::SuccessOptimal)
     {
         // No rendering this frame.
         // Frame maintenance still runs through ScopeExit.
@@ -410,7 +404,7 @@ void Application::frame_tick()
         save_release(cmd_buffer);
     });
 
-    gpu_context_.device.getQueue().submit(
+    gpu_context_.queue.submit(
         1,
         &cmd_buffer
         );
@@ -428,7 +422,6 @@ void Application::frame_tick()
             std::remove_if(scenes_.begin(), scenes_.end(), [&](const std::unique_ptr<Scene>& _scene) {
                 return _scene->deleted();
             }), scenes_.end());
-        scenes_.shrink_to_fit();
     });
 }
 
@@ -469,7 +462,7 @@ void Application::on_window_resize(float width, float height)
 
     wgpuPollEvents(gpu_context_.device, true);
 
-    trigger_redraw();
+    trigger_scene_redraw();
 }
 
 void Application::cleanup()
@@ -523,6 +516,7 @@ bool Application::init_imgui()
         std::cerr << "Failed to initialize ImGui WebGPU backend\n";
         return false;
     }
+    surf_caps.freeMembers();
 
     // This is with the older imgui version from Learn WebGPU
     //ImGui_ImplWGPU_Init(device_, 3, surf_caps.formats[0], depthTextureFormat);
@@ -708,7 +702,7 @@ void Application::draw_editor_ui()
     }
 
     draw_viewport_ui();
-
+    
     draw_inspector_ui();
 
     ImGui::Render();
@@ -742,6 +736,7 @@ void Application::render_gui(
         );
 
     pass.end();
+    save_release(pass);
 }
 
 void Application::render_scene(wgpu::CommandEncoder& encoder, Viewport& _viewport)
@@ -800,6 +795,7 @@ void Application::render_scene(wgpu::CommandEncoder& encoder, Viewport& _viewpor
     scene().render(pass, _viewport.size(), viewport().hovered());
 
     pass.end();
+    save_release(pass);
 }
 
 bool Application::save_viewport_screenshot(
@@ -830,7 +826,7 @@ bool Application::save_viewport_screenshot(
     scene().settings = prev_scene_settings;
 
     wgpu::CommandBuffer cb = encoder.finish();
-    gpu_context_.device.getQueue().submit(1, &cb);
+    gpu_context_.queue.submit(1, &cb);
     save_release(cb, encoder);
 
     // Save Texture

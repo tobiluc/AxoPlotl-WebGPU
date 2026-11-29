@@ -1,12 +1,12 @@
 #pragma once
 #include <GLFW/glfw3.h>
 #include <glfw3webgpu.h>
-#include <filesystem>
+#include <AxoPlotl/Config.hpp>
 
 namespace AxoPlotl::gui
 {
-    GLFWcursor* load_cursor(const std::filesystem::path& _path, int xhot = 0, int yhot = 0);
+    GLFWcursor* load_cursor(const Config::Cursor& _cfg);
 
-    void set_test_cursor(GLFWwindow* _window);
+    // void set_test_cursor(GLFWwindow* _window);
 
 }

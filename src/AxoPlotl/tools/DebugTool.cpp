@@ -23,7 +23,8 @@ InspectorTool DebugTool()
     {
         ImGui::Text("%f MB", AxoPlotl::memory_usage_mb());
         ImGui::Text("%f/%f FPS", _app->ticks_per_second(), _app->fixed_ticks_per_second());
-        ImGui::Text("Draw Frames %d", internal::n_draw_frames());
+        ImGui::Text("Draw Frames: %d", internal::num_scene_redraw_frames());
+        ImGui::Text("Redraw Scene: %i", internal::should_redraw_scene());
     }
 
     if (ImGui::CollapsingHeader("Scene"))

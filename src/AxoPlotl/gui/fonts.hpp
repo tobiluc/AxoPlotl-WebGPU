@@ -4,7 +4,7 @@
 // #define FONT_ICON_FILE_NAME_FAS AXOPLOTL_FONTS_DIR "fa-solid-900.otf"
 #include "IconsFontAwesome7.h"
 #include <filesystem>
-#include <AxoPlotl/core/RunConfig.hpp>
+#include <AxoPlotl/Config.hpp>
 
 namespace AxoPlotl::gui
 {

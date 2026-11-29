@@ -44,7 +44,7 @@ void SegmentObject::draw_selected_ui()
     changed |= ImGui::InputFloat3("A", input_[0].data());
     changed |= ImGui::InputFloat3("B", input_[1].data());
     if (changed) {
-        scene()->app()->gpu_context().queue().writeBuffer(
+        scene()->app()->gpu_context().queue.writeBuffer(
             mesh_data_.vertices_positions.buffer,
             0,
             input_.data(),

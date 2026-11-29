@@ -6,7 +6,7 @@
 #include "AxoPlotl/rendering/PickingTextureVis.hpp"
 #include <webgpu/webgpu.hpp>
 #include <AxoPlotl/rendering/MyGpuContext.hpp>
-#include <AxoPlotl/core/RunConfig.hpp>
+#include <AxoPlotl/Config.hpp>
 #include <AxoPlotl/utils/ViewSize.hpp>
 
 #include <GLFW/glfw3.h>
@@ -20,6 +20,7 @@ class Application
 private:
 
     struct Time {
+        unsigned long long tick_counter_ = 0;
         float delta_time_ = 0;
         float ticks_per_second_ = 0;
         float seconds_since_last_tick_ = 0;

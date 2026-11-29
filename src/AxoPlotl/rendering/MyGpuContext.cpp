@@ -13,10 +13,10 @@ void GpuContext::init(wgpu::Instance _instance,
     //------------------
     // Instance
     //------------------
+    this->instance = _instance;
     wgpu::RequestAdapterOptions adapterOpts = {};
     adapterOpts.compatibleSurface = _surface;
     adapter = _instance.requestAdapter(adapterOpts);
-    _instance.release();
 
     //------------------
     // Device
@@ -58,11 +58,30 @@ void GpuContext::init(wgpu::Instance _instance,
     deviceDesc.uncapturedErrorCallbackInfo.userdata2 = nullptr;
 
     device = adapter.requestDevice(deviceDesc);
+    queue = device.getQueue();
 }
 
 void GpuContext::cleanup() {
     auto queue = device.getQueue();
     save_release(queue, adapter, device);
+}
+
+void GpuContext::print_report()
+{
+    WGPUGlobalReport report;
+    wgpuGenerateReport(instance, &report);
+    // std::cout << "Surfaces ElementSize: " << report.surfaces.elementSize << std::endl;
+    // std::cout << "Surfaces NumAllocated: " << report.surfaces.numAllocated << std::endl;
+    // std::cout << "Buffers ElementSize: " << report.hub.buffers.elementSize << std::endl;
+    // std::cout << "Buffers NumAllocated: " << report.hub.buffers.numAllocated << std::endl;
+    // std::cout << "RenderBundles ElementSize: " << report.hub.renderBundles.elementSize << std::endl;
+    // std::cout << "RenderBundles NumAllocated: " << report.hub.renderBundles.numAllocated << std::endl;
+    std::cout << "Textures ElementSize: " << report.hub.textures.elementSize << std::endl;
+    std::cout << "Textures NumAllocated: " << report.hub.textures.numAllocated << std::endl;
+    std::cout << "Textures KeptFromUser: " << report.hub.textures.numKeptFromUser << std::endl;
+    std::cout << "Textures ReleasedFromUser: " << report.hub.textures.numReleasedFromUser << std::endl;
+    // std::cout << "TextureViews ElementSize: " << report.hub.textureViews.elementSize << std::endl;
+    // std::cout << "TextureViews NumAllocated: " << report.hub.textureViews.numAllocated << std::endl;
 }
 
 wgpu::SurfaceCapabilities RenderContext::get_surface_capabilities(const GpuContext& _gpu_context) const {
@@ -78,6 +97,8 @@ void RenderContext::cleanup() {
 
 void RenderContext::configure_surface(const GpuContext& _gpu_context, const int _width, const int _height)
 {
+    if (_width <= 0 || _height <= 0) {return;}
+
     // Configure the surface
     wgpu::SurfaceConfiguration config = {};
 
@@ -108,6 +129,7 @@ void RenderContext::configure_surface(const GpuContext& _gpu_context, const int 
 
     surface.unconfigure();
     surface.configure(config);
+    capabilities.freeMembers();
 }
 
 }
