@@ -7,46 +7,40 @@ This is the currently developed WebGPU version of
 - TODO
 
 ### Examples
+
+You can find several examples in the examples directory.
+
 ```cpp
 #define WEBGPU_CPP_IMPLEMENTATION
 #include <AxoPlotl/AxoPlotl.hpp>
 
 int main()
 {
-    // Always call init() first!
-    if (AxoPlotl::app().init()) {
-        std::cerr << "ERROR: Failed to initialize AxoPlotl" << std::endl;
-        std::exit(1);
-    }
-    
+    AxoPlotl::Application axoplotl;
+
     // You can add custom UI code via the inspector callback.
     // This is shown in a side panel
-    // There are some predefined "tools" that should be used here
-    // like the DataContolTool
-    AxoPlotl::app().inspector_callback() = {[&]() {
-        ImGui::Text("Hello World");
-        AxoPlotl::DataControlTool::render_ui();
-    }};
+    // There are some predefined "tools" that can be used here
+    // like the ObjectsControlTool. Here, we just set the callback to use all
+    // default tools.
+    AxoPlotl::Config cfg;
+    cfg.inspector_callback = AxoPlotl::gui::default_inspector_callback();
+
+    // Always call init() first!
+    if (!axoplotl.init()) {
+        std::cerr << "ERROR: Failed to initialize AxoPlotl" << std::endl;
+        return 1;
+    }
   
     // Add an OpenVolumeMesh from a file
     // The scene holds an object collection that is automatically
     // rendered. In this case, we want to visualize an existing property
-    auto obj = AxoPlotl::app().scene().add_mesh("coolmesh.ovmb");
+    auto obj = axoplotl.scene().add_mesh("coolmesh.ovmb");
     obj->visualize_property("v_weights");
 
     // Show the application window. While running, you can still add new meshes, visualize properties,
     // and more. If the window is closed, the program continues and the app is reset can be used again.
-    AxoPlotl::app().run();
-    
-    // Visualize another mesh in a new window
-    // This time we only show the scene and no inspector.
-    // Note that this and other UI settings can also be set in the window
-    // under Settings -> UI
-    AxoPlotl::app().inspectore_enabled() = false;
-  
-    obj = AxoPlotl::app().scene().add_mesh("anothercoolmesh.obj");
-  
-    AxoPlotl::app().run();
+    axoplotl.run();
     
     return 0;
 }
