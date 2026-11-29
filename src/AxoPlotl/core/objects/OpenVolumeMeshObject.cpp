@@ -359,25 +359,6 @@ void OpenVolumeMeshObject::draw_selected_ui()
                 renderers_.cell_renderer().enabled() = true;
             }
 
-            // Save/Load Options
-            if (ImGui::Button("Store Region to File")) {
-                IGFD::FileDialogConfig config;
-                config.path = "/";
-                ImGuiFileDialog::Instance()->OpenDialog(
-                    "SaveRegionDialogKey", "Choose File",
-                    "files (*.json){.json}",
-                    config);
-            }
-            ImGui::SameLine();
-            if (ImGui::Button("Load Region from File")) {
-                IGFD::FileDialogConfig config;
-                config.path = "/";
-                ImGuiFileDialog::Instance()->OpenDialog(
-                    "LoadRegionDialogKey", "Choose File",
-                    "files (*.json){.json}",
-                    config);
-            }
-
             // Choose Add/Subtract Mode
             static const char* modes[]{ICON_FA_EXPAND " Grow Region",ICON_FA_COMPRESS " Shrink Region"};
             int mode = static_cast<int>(minecraft_state_.mode);
@@ -462,9 +443,29 @@ void OpenVolumeMeshObject::draw_selected_ui()
             if (ImGui::Button("Invert")) {
                 bits.invert_all_bits(gpu_context.device);
             }
-            ImGui::Separator();
+            ImGui::SameLine();
             if (ImGui::Button("Reset")) {
                 bits.write_all_bits(gpu_context.device, true);
+            }
+
+            // Save/Load Options
+            ImGui::Separator();
+            if (ImGui::Button("Store Region to File")) {
+                IGFD::FileDialogConfig config;
+                config.path = "/";
+                ImGuiFileDialog::Instance()->OpenDialog(
+                    "SaveRegionDialogKey", "Choose File",
+                    "files (*.json){.json}",
+                    config);
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Load Region from File")) {
+                IGFD::FileDialogConfig config;
+                config.path = "/";
+                ImGuiFileDialog::Instance()->OpenDialog(
+                    "LoadRegionDialogKey", "Choose File",
+                    "files (*.json){.json}",
+                    config);
             }
 
             ImGui::EndTabItem();
