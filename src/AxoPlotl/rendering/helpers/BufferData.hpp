@@ -1,6 +1,8 @@
 #pragma once
 #include <webgpu/webgpu.hpp>
 #include "save_cleanup.hpp"
+#include <nlohmann/json.hpp>
+#include <fstream>
 
 namespace AxoPlotl::internal
 {
@@ -248,6 +250,43 @@ public:
     void write_data(const wgpu::Device& _device) const {
         if (data_.empty() || !enable_buffer_write_) {return;}
         _device.getQueue().writeBuffer(buffer_, 0, data_.data(), data_.size()*sizeof(data_[0]));
+    }
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(BitBufferData, data_, num_bits_);
+    bool load_from_file(const std::filesystem::path& _file) {
+        std::ifstream file(_file);
+        if (!file) {return false;}
+        try
+        {
+            nlohmann::json j;
+            file >> j;
+            auto bb = j.get<BitBufferData>();
+            if (this->num_bits_ != bb.num_bits_) {
+                std::cerr << "Warning: Loadiing BitBufferData with different size!" << std::endl;
+            }
+            this->resize(bb.num_bits_);
+            this->data_ = std::move(bb.data_);
+            this->update_popcount();
+            bb.cleanup();
+            return true;
+        }
+        catch (const std::exception& e)
+        {
+            std::cerr << "Error loading BitBufferData: " << e.what() << std::endl;
+            return false;
+        }
+    }
+    bool save_to_file(const std::filesystem::path& _file) const {
+        std::ofstream file(_file);
+        if (!file) {return false;}
+        try {
+            nlohmann::json j(*this);
+            file << j;
+            return true;
+        }
+        catch (const std::exception& e) {
+            std::cerr << "Error saving BitBufferData: " << e.what() << std::endl;
+            return false;
+        }
     }
 };
 

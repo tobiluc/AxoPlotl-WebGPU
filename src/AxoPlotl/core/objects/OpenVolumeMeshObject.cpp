@@ -6,6 +6,7 @@
 #include "imgui.h"
 #include <AxoPlotl/core/Application.hpp>
 #include <OpenVolumeMesh/IO/ovmb_write.hh>
+#include <ImGuiFileDialog.h>
 
 namespace AxoPlotl
 {
@@ -358,6 +359,25 @@ void OpenVolumeMeshObject::draw_selected_ui()
                 renderers_.cell_renderer().enabled() = true;
             }
 
+            // Save/Load Options
+            if (ImGui::Button("Store Region to File")) {
+                IGFD::FileDialogConfig config;
+                config.path = "/";
+                ImGuiFileDialog::Instance()->OpenDialog(
+                    "SaveRegionDialogKey", "Choose File",
+                    "files (*.json){.json}",
+                    config);
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Load Region from File")) {
+                IGFD::FileDialogConfig config;
+                config.path = "/";
+                ImGuiFileDialog::Instance()->OpenDialog(
+                    "LoadRegionDialogKey", "Choose File",
+                    "files (*.json){.json}",
+                    config);
+            }
+
             // Choose Add/Subtract Mode
             static const char* modes[]{ICON_FA_EXPAND " Grow Region",ICON_FA_COMPRESS " Shrink Region"};
             int mode = static_cast<int>(minecraft_state_.mode);
@@ -451,6 +471,23 @@ void OpenVolumeMeshObject::draw_selected_ui()
         }
 
         ImGui::EndTabBar();
+    }
+
+    if (ImGuiFileDialog::Instance()->Display("LoadRegionDialogKey")) {
+        if (ImGuiFileDialog::Instance()->IsOk()) { // action if OK
+            std::filesystem::path filepath = ImGuiFileDialog::Instance()->GetFilePathName();
+            buffers_.mesh_bits.enable_buffer_write();
+            buffers_.mesh_bits.c_bits().load_from_file(filepath);
+            buffers_.mesh_bits.c_bits().write_data(device);
+        }
+        ImGuiFileDialog::Instance()->Close();
+    }
+    if (ImGuiFileDialog::Instance()->Display("SaveRegionDialogKey")) {
+        if (ImGuiFileDialog::Instance()->IsOk()) { // action if OK
+            std::filesystem::path filepath = ImGuiFileDialog::Instance()->GetFilePathName();
+            buffers_.mesh_bits.c_bits().save_to_file(filepath);
+        }
+        ImGuiFileDialog::Instance()->Close();
     }
 }
 
