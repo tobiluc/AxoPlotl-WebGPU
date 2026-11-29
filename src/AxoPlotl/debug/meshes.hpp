@@ -1,6 +1,6 @@
 #pragma once
 
-#include <AxoPlotl/typedefs/ovm.hpp>
+#include <AxoPlotl/core/mesh/VolMesh.hpp>
 
 namespace AxoPlotl
 {

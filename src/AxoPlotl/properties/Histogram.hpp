@@ -2,7 +2,7 @@
 
 #include <AxoPlotl/rendering/ColorMap.hpp>
 #include "imgui.h"
-#include <AxoPlotl/typedefs/ovm.hpp>
+#include <AxoPlotl/core/mesh/VolMesh.hpp>
 #include <array>
 #include <iostream>
 

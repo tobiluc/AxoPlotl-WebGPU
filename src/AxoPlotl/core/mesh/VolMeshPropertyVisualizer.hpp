@@ -1,5 +1,5 @@
 #pragma once
-#include <AxoPlotl/typedefs/ovm.hpp>
+#include <AxoPlotl/core/mesh/VolMesh.hpp>
 #include <AxoPlotl/properties/property_data.hpp>
 #include <AxoPlotl/properties/property_calculations.hpp>
 #include <AxoPlotl/gui/properties/PropertyRendererSettingsBase.hpp>

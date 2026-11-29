@@ -1,5 +1,5 @@
 #pragma once
-#include <AxoPlotl/typedefs/ovm.hpp>
+#include <AxoPlotl/core/mesh/VolMesh.hpp>
 #include <AxoPlotl/IO/happly.hpp>
 
 namespace AxoPlotl::IO

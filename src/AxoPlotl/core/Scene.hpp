@@ -6,7 +6,7 @@
 #include <AxoPlotl/core/Camera.hpp>
 #include <AxoPlotl/rendering/renderers/Matrix3x3Renderer.hpp>
 #include <webgpu/webgpu.hpp>
-#include <AxoPlotl/typedefs/ovm.hpp>
+#include <AxoPlotl/core/mesh/VolMesh.hpp>
 #include <AxoPlotl/core/objects/OpenVolumeMeshObject.hpp>
 #include <filesystem>
 #include <AxoPlotl/utils/ViewSize.hpp>

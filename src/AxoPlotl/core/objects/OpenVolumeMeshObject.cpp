@@ -352,7 +352,7 @@ void OpenVolumeMeshObject::draw_selected_ui()
         //----------------
         // Mesh Regions
         //----------------
-        if (ImGui::BeginTabItem(ICON_FA_SHAPES))
+        if ((mesh().n_cells()>0lu) && ImGui::BeginTabItem(ICON_FA_SHAPES))
         {
             pick_mode_ = PickMode::MINECRAFT;
 

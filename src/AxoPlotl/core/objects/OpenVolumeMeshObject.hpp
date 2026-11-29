@@ -4,7 +4,7 @@
 #include <AxoPlotl/rendering/renderers/renderers.hpp>
 #include "AxoPlotl/core/objects/ObjectBase.hpp"
 #include <AxoPlotl/core/mesh/VolMeshBuffers.hpp>
-#include "AxoPlotl/typedefs/ovm.hpp"
+#include <AxoPlotl/core/mesh/VolMesh.hpp>
 #include <filesystem>
 #include <AxoPlotl/core/mesh/VolMeshPropertyVisualizer.hpp>
 

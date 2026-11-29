@@ -1,6 +1,6 @@
 #pragma once
 #include <AxoPlotl/rendering/helpers/BufferData.hpp>
-#include <AxoPlotl/typedefs/ovm.hpp>
+#include <AxoPlotl/core/mesh/VolMesh.hpp>
 
 namespace AxoPlotl::internal
 {

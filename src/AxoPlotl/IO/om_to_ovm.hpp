@@ -1,6 +1,6 @@
 #pragma once
 #include <OpenMesh/Core/Mesh/PolyMesh_ArrayKernelT.hh>
-#include <AxoPlotl/typedefs/ovm.hpp>
+#include <AxoPlotl/core/mesh/VolMesh.hpp>
 
 namespace AxoPlotl::IO
 {

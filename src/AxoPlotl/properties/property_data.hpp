@@ -2,7 +2,7 @@
 
 #include "AxoPlotl/geometry/geometry_traits.hpp"
 #include <AxoPlotl/rendering/renderers/PropertyRendererBase.hpp>
-#include <AxoPlotl/typedefs/ovm.hpp>
+#include <AxoPlotl/core/mesh/VolMesh.hpp>
 
 namespace AxoPlotl::internal
 {
