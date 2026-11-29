@@ -252,7 +252,7 @@ public:
         _device.getQueue().writeBuffer(buffer_, 0, data_.data(), data_.size()*sizeof(data_[0]));
     }
     NLOHMANN_DEFINE_TYPE_INTRUSIVE(BitBufferData, data_, num_bits_);
-    bool load_from_file(const std::filesystem::path& _file) {
+    bool load_from_file(const std::filesystem::path& _file, bool _allow_different_num_bits) {
         std::ifstream file(_file);
         if (!file) {return false;}
         try
@@ -260,8 +260,10 @@ public:
             nlohmann::json j;
             file >> j;
             auto bb = j.get<BitBufferData>();
-            if (this->num_bits_ != bb.num_bits_) {
-                std::cerr << "Warning: Loadiing BitBufferData with different size!" << std::endl;
+            if (!_allow_different_num_bits && (this->num_bits_ != bb.num_bits_)) {
+                std::cerr << "Warning: Loading BitBufferData with different size!" << std::endl;
+                bb.cleanup();
+                return false;
             }
             this->resize(bb.num_bits_);
             this->data_ = std::move(bb.data_);

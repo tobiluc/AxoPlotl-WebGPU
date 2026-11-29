@@ -487,7 +487,7 @@ void OpenVolumeMeshObject::draw_selected_ui()
         if (ImGuiFileDialog::Instance()->IsOk()) { // action if OK
             std::filesystem::path filepath = ImGuiFileDialog::Instance()->GetFilePathName();
             buffers_.mesh_bits.enable_buffer_write();
-            buffers_.mesh_bits.c_bits().load_from_file(filepath);
+            buffers_.mesh_bits.c_bits().load_from_file(filepath, false);
             buffers_.mesh_bits.c_bits().write_data(device);
         }
         ImGuiFileDialog::Instance()->Close();
