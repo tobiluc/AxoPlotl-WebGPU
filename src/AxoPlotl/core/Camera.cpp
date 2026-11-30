@@ -68,7 +68,7 @@ void Camera::process_input(float _dt)
         if (std::abs(dx) > 1e-6 || std::abs(dy) > 1e-6)
         {
             const bool shift_down = ImGui::IsKeyDown(ImGuiKey_LeftShift) ||
-                            ImGui::IsKeyDown(ImGuiKey_RightShift);
+                                    ImGui::IsKeyDown(ImGuiKey_RightShift);
 
             if (shift_down) {
                 // Shift Move orbit target
@@ -83,7 +83,6 @@ void Camera::process_input(float _dt)
                 Quat rot_yaw = glm::angleAxis(-dx, UP);
                 t_orientation_ = glm::normalize(t_orientation_ * rot_yaw * rot_pitch);
             }
-            trigger_scene_redraw();
         }
     }
 }
