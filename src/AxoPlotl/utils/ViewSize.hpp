@@ -9,7 +9,7 @@ struct ViewSize
 {
     uint32_t width = 1;
     uint32_t height = 1;
-    float aspect_ratio() const {return static_cast<float>(width)/static_cast<float>(height);}
+    float aspect_ratio() const {return fwidth()/fheight();}
     ViewSize operator*(float _scale) const {
         return {
             .width=static_cast<uint32_t>(_scale*width),

@@ -234,7 +234,7 @@ void Application::frame_tick()
     // Frame Update
     //------------------
     time_.tick();
-    Mouse::reset_deltas();
+    Mouse::reduce_deltas();
     glfwPollEvents();
     Mouse::update(window_);
     while (time_.should_update_fixed()) {

@@ -19,15 +19,21 @@ public:
 private:
     bool locked_ = false;
 
-    float sensitivity_ = 1.0f;
-    float pan_speed_ = 160.0f;
+    float pan_sensitivity_ = 0.01f;
+    float zoom_sensitivity_ = 0.01f;
+    float pan_speed_ = 1.0f;
+    float smoothness_ = 0.1f;
 
     float near_plane_ = 1.0f/64.0f;
     float far_plane_ = (1<<11);
 
-    Vec3 orbit_target_ = {0, 0, 0};
-    Vec3 eye_position_ = {0, 0, 1};
+    Vec3 orbit_center_ = {0, 0, 0};
+    float orbit_distance_ = 1;
     Quat orientation_ = {1, 0, 0, 0};
+
+    Vec3 t_orbit_center_  = {0, 0, 0};
+    float t_orbit_distance_ = 1;
+    Quat t_orientation_ = {1, 0, 0, 0};
 
     float fov_ = 0.25*M_PI; // field of view in radians
 
@@ -54,7 +60,7 @@ public:
 
     bool draw_settings_ui();
 
-    float orbit_distance() const {return glm::length(orbit_target_ - eye_position_);}
+    float& orbit_distance() {return orbit_distance_;}
 
     float& near_plane() {return near_plane_;}
 
@@ -62,15 +68,19 @@ public:
 
     const Quat& orientation() const {return orientation_;}
 
+    Vec3 eye_position() const;
+
     void set_orientation(const Quat& _q) {orientation_ = glm::normalize(_q);}
 
     void orient_up(const Vec3& _up = UP);
 
     NLOHMANN_DEFINE_TYPE_INTRUSIVE(Camera,
-        sensitivity_, pan_speed_, near_plane_, far_plane_,
+        pan_sensitivity_, zoom_sensitivity_,
+        pan_speed_, smoothness_,
+        near_plane_, far_plane_,
         fov_,
         use_ortho_,
-        orbit_target_, eye_position_,
+        orbit_center_, orbit_distance_,
         orientation_,
         locked_
     );

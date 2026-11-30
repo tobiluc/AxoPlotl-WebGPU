@@ -5,6 +5,8 @@
 namespace AxoPlotl::internal
 {
 
+float Mouse::DELTA_REDUCTION_FACTOR = 0.95f;
+
 float Mouse::POSITION[2] = {0,0};
 float Mouse::POSITION_DELTA[2] = {0,0};
 float Mouse::SCROLL_DELTA[2] = {0,0};
@@ -33,12 +35,12 @@ void Mouse::update(GLFWwindow* window)
     Mouse::MIDDLE_JUST_RELEASED = (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE) == GLFW_RELEASE);
 }
 
-void Mouse::reset_deltas()
+void Mouse::reduce_deltas()
 {
-    Mouse::SCROLL_DELTA[0] = 0;
-    Mouse::SCROLL_DELTA[1] = 0;
-    Mouse::POSITION_DELTA[0] = 0;
-    Mouse::POSITION_DELTA[1] = 0;
+    Mouse::SCROLL_DELTA[0] *= DELTA_REDUCTION_FACTOR;
+    Mouse::SCROLL_DELTA[1] *= DELTA_REDUCTION_FACTOR;
+    Mouse::POSITION_DELTA[0] *= DELTA_REDUCTION_FACTOR;
+    Mouse::POSITION_DELTA[1] *= DELTA_REDUCTION_FACTOR;
 }
 
 void mouse_callback(GLFWwindow* window, double mouse_x, double mouse_y)

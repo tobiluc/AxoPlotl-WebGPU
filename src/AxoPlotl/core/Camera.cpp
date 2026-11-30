@@ -7,8 +7,13 @@
 namespace AxoPlotl::internal
 {
 
+Vec3 Camera::eye_position() const
+{
+    return orbit_center_ + orientation_ * (-FORWARD * orbit_distance_);
+}
+
 Mat4x4 Camera::get_view_matrix() const {
-    return glm::lookAtRH(eye_position_, orbit_target_, orientation_ * UP);
+    return glm::lookAtRH(eye_position(), orbit_center_, orientation_ * UP);
 }
 
 Mat4x4 Camera::get_perspective_projection_matrix(const ViewSize &_viewport_size) const {
@@ -19,8 +24,7 @@ Mat4x4 Camera::get_perspective_projection_matrix(const ViewSize &_viewport_size)
 Mat4x4 Camera::get_orthographic_projection_matrix(const ViewSize& _viewport_size) const
 {
     const float width_over_height = _viewport_size.aspect_ratio();
-    const float distance = glm::length(eye_position_ - orbit_target_);
-    const float half_height = distance * std::tan(fov_ * 0.5f);
+    const float half_height = orbit_distance_ * std::tan(fov_ * 0.5f);
     const float half_width = half_height * width_over_height;
 
     // We need to use orthoRH_ZO (zero to one)
@@ -44,20 +48,22 @@ void Camera::process_input(float _dt)
 {
     if (locked_) {return;}
 
-    float orbit_distance = glm::length(orbit_target_ - eye_position_);
-
     // Zoom
-    float scroll = Mouse::SCROLL_DELTA[1] * _dt;
+    float scroll = Mouse::SCROLL_DELTA[1];
     if (scroll) {
-        scroll *= sensitivity_;
-        orbit_distance = glm::clamp(orbit_distance * (1.0f-scroll), near_plane_, far_plane_);
+        float zoom_factor = std::exp(-scroll * zoom_sensitivity_);
+        t_orbit_distance_ = glm::clamp(
+            t_orbit_distance_ * zoom_factor,
+            near_plane_,
+            far_plane_
+        );
     }
 
     // Pan
     if (Mouse::LEFT_PRESSED)
     {
-        float dx = Mouse::POSITION_DELTA[0] * sensitivity_ * _dt;
-        float dy = Mouse::POSITION_DELTA[1] * sensitivity_ * _dt;
+        float dx = Mouse::POSITION_DELTA[0] * pan_sensitivity_;
+        float dy = Mouse::POSITION_DELTA[1] * pan_sensitivity_;
 
         if (std::abs(dx) > 1e-6 || std::abs(dy) > 1e-6)
         {
@@ -66,35 +72,43 @@ void Camera::process_input(float _dt)
 
             if (shift_down) {
                 // Shift Move orbit target
-                float pan_speed = pan_speed_ * orbit_distance * std::tan(fov_ * 0.5f) * _dt;
+                float pan_speed = pan_speed_ * t_orbit_distance_ * std::tan(fov_ * 0.5f);
 
-                orbit_target_ -= (orientation_ * RIGHT) * dx * pan_speed;
-                orbit_target_ += (orientation_ * UP) * dy * pan_speed;
+                t_orbit_center_ -= (t_orientation_ * RIGHT) * dx * pan_speed;
+                t_orbit_center_ += (t_orientation_ * UP) * dy * pan_speed;
             }
             else {
                 // Orbit
                 Quat rot_pitch = glm::angleAxis(dy, RIGHT);
                 Quat rot_yaw = glm::angleAxis(-dx, UP);
-                orientation_ = glm::normalize(orientation_ * rot_yaw * rot_pitch);
+                t_orientation_ = glm::normalize(t_orientation_ * rot_yaw * rot_pitch);
             }
             trigger_scene_redraw();
         }
     }
-
-    eye_position_ = orbit_target_ + orientation_ * (-FORWARD * orbit_distance);
 }
 
 void Camera::update(float _dt)
 {
-    float orbit_distance = glm::length(orbit_target_ - eye_position_);
-    eye_position_ = orbit_target_ +
-        orientation_ * (-FORWARD * orbit_distance);
+    const float alpha = 1.0f - std::exp(-(1.0f/smoothness_) * _dt);
+
+    // Smooth interpolation
+    orbit_distance_ = glm::mix(orbit_distance_, t_orbit_distance_, alpha);
+    orbit_center_ = glm::mix(orbit_center_, t_orbit_center_, alpha);
+    orientation_ = glm::normalize(glm::slerp(orientation_, t_orientation_, alpha)); // spherical interpolation
+
+    if (std::abs(t_orbit_distance_ - orbit_distance_) > 1e-4f ||
+        glm::length(t_orbit_center_ - orbit_center_) > 1e-4f ||
+        glm::abs(glm::dot(t_orientation_, orientation_)) < 0.999999f)
+    {
+        trigger_scene_redraw();
+    }
 }
 
 void Camera::zoom_to_box(const Vec3 &min, const Vec3 &max, const float _padding)
 {
-    float required_distance = 0.001f;
-    orbit_target_ = (min + max) * 0.5f;
+    t_orbit_distance_ = 0.001f;
+    t_orbit_center_ = (min + max) * 0.5f;
 
     float aspect_ratio = 1; // todo - use actual ratio
     float half_fov_y = fov_ * 0.5f;
@@ -110,24 +124,20 @@ void Camera::zoom_to_box(const Vec3 &min, const Vec3 &max, const float _padding)
                     z? max.z : min.z
                 );
 
-                Vec3 local = glm::inverse(orientation_) *
-                    (corner - orbit_target_);
+                Vec3 local = glm::inverse(t_orientation_) * (corner - t_orbit_center_);
 
                 float required_x = std::abs(local.x) / std::tan(half_fov_x) + local.z;
                 float required_y = std::abs(local.y) / std::tan(half_fov_y) + local.z;
 
-                required_distance = std::max(
-                    required_distance,
+                t_orbit_distance_ = std::max(
+                    t_orbit_distance_,
                     std::max(required_x, required_y)
                 );
             }
         }
     }
 
-    required_distance *= (1.0f + _padding);
-
-    eye_position_ = orbit_target_ +
-        orientation_ * (-FORWARD * required_distance);
+    t_orbit_distance_ *= (1.0f + _padding);
 }
 
 bool Camera::draw_settings_ui()
@@ -151,15 +161,23 @@ bool Camera::draw_settings_ui()
     changed |= ImGui::Checkbox("Orthographic", &use_ortho_);
 
     changed |= gui::InputSlider(
-        "Sensitivity", &sensitivity_,
-        gui::InputSliderOptions{.step=0.05f, .min=0.06f, .max=4.0f});
+        "Smoothness", &smoothness_,
+        gui::InputSliderOptions{.step=0.1f, .min=0.01f, .max=2.0f});
+
+    changed |= gui::InputSlider(
+        "Pan Sensitivity", &pan_sensitivity_,
+        gui::InputSliderOptions{.step=0.01f, .min=0.01f, .max=0.2f});
+    
+    changed |= gui::InputSlider(
+        "Zoom Sensitivity", &zoom_sensitivity_,
+        gui::InputSliderOptions{.step=0.01f, .min=0.01f, .max=0.2f});
 
     changed |= gui::InputSlider(
         "Pan Speed", &pan_speed_,
-        gui::InputSliderOptions{.step=5.0f, .min=30.0f, .max=300.0f});
+        gui::InputSliderOptions{.step=0.1f, .min=0.5f, .max=1.0f});
 
     changed |= gui::InputSlider3(
-        "Orbit Center", &orbit_target_[0]);
+        "Orbit Center", &orbit_center_[0]);
 
     if (ImGui::InputFloat4("Orientation (xyzw)", &orientation_[0])) {
         orientation_ = glm::normalize(orientation_);
@@ -181,7 +199,7 @@ bool Camera::draw_settings_ui()
 
 void Camera::orient_up(const Vec3& _up)
 {
-    Vec3 forward = glm::normalize(orbit_target_ - eye_position_);
+    Vec3 forward = glm::normalize(orbit_center_ - eye_position());
     orientation_ = glm::quatLookAtRH(forward, glm::normalize(_up));
 }
 
