@@ -14,7 +14,8 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
                 "AXOPLOTL_BUILD_EXAMPLES": "ON",
-                "AXOPLOTL_WITH_OPENMESH": "ON"
+                "AXOPLOTL_WITH_OPENMESH": "ON",
+                "AXOPLOTL_WITH_RAPIDOBJ": "ON"
             }
         },
         {
@@ -25,7 +26,8 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
                 "AXOPLOTL_BUILD_EXAMPLES": "OFF",
-                "AXOPLOTL_WITH_OPENMESH": "ON"
+                "AXOPLOTL_WITH_OPENMESH": "ON",
+                "AXOPLOTL_WITH_RAPIDOBJ": "ON"
             }
         }
     ]

@@ -1,12 +1,11 @@
 #include "file_access.hpp"
-#include "AxoPlotl/io/om_to_ovm.hpp"
-#include "AxoPlotl/io/rapidobj_to_ovm.hpp"
 #include "OpenVolumeMesh/FileManager/FileManager.hh"
 #include "OpenVolumeMesh/IO/ovmb_read.hh"
 #include <OpenVolumeMesh/FileManager/VtkColorReader.hh>
-#include <rapidobj/rapidobj.hpp>
 #include <AxoPlotl/io/happly_to_ovm.hpp>
 #include <AxoPlotl/properties/OVMPropertyCodecsGLM.hpp>
+#include <AxoPlotl/io/rapidobj_to_ovm.hpp>
+#include <AxoPlotl/io/om_to_ovm.hpp>
 
 namespace AxoPlotl
 {
@@ -16,6 +15,10 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
     io::ReadMeshResult res;
     res.status = ReadMeshStatus::READ_ERROR;
 
+    //---------------------
+    // RapidOBJ
+    //---------------------
+    #ifdef AXOPLOTL_WITH_RAPIDOBJ
     if (_path.extension() == ".obj") {
         const auto& robj = rapidobj::ParseFile(_path);
         if (!robj.error) {
@@ -23,7 +26,14 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::OBJ;
         }
-    } else if (_path.extension() == ".ply") {
+        return res;
+    }
+    #endif
+
+    //---------------------
+    // HapPLY
+    //---------------------
+    if (_path.extension() == ".ply") {
         try {
             happly::PLYData plyIn(_path);
             happly_to_openvolumemesh(plyIn, res.mesh);
@@ -32,7 +42,13 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
         } catch (std::runtime_error& _err) {
             std::cerr << _err.what() << std::endl;
         }
-    } else if (_path.extension() == ".ovmb") {
+        return res;
+    }
+
+    //---------------------
+    // OpenVolumeMesh
+    //---------------------
+    if (_path.extension() == ".ovmb") {
         auto codecs = OVM::IO::g_default_property_codecs;
         OVM::IO::register_glm_codecs(codecs);
         if (OVM::IO::ovmb_read(_path.c_str(), res.mesh, OVM::IO::ReadOptions(), codecs)
@@ -40,38 +56,44 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::OVM;
         }
+        return res;
     } else if (_path.extension() == ".ovm") {
         OVM::IO::FileManager fm;
         if (fm.readFile(_path, res.mesh)) {
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::OVM;
         }
+        return res;
     } else if (_path.extension() == ".vtk") {
         OVM::Reader::VtkColorReader fm;
         if (fm.readFile(_path, res.mesh, true, true)) {
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::VTK;
         }
-    } else {
-        #ifdef AXOPLOTL_WITH_OPENMESH
-        OpenMesh::PolyMesh_ArrayKernelT<OpenMesh::DefaultTraits> mesh;
-        mesh.request_vertex_colors();
-        mesh.request_vertex_texcoords2D();
-        mesh.request_face_normals();
-
-        OpenMesh::IO::Options opt;
-        opt += OpenMesh::IO::Options::VertexColor;
-        opt += OpenMesh::IO::Options::FaceNormal;
-        opt += OpenMesh::IO::Options::VertexTexCoord;
-        opt += OpenMesh::IO::Options::Custom;
-        if (OpenMesh::IO::read_mesh(mesh, _path, opt)) {
-            openmesh_to_openvolumemesh(mesh, res.mesh);
-            res.status = ReadMeshStatus::OK;
-            res.format = MeshFormat::OM;
-        }
-        #else //!AXOPLOTL_WITH_OPENMESH
-        #endif
+        return res;
     }
+    
+    //---------------------
+    // OpenMesh Fallback
+    //---------------------
+    #ifdef AXOPLOTL_WITH_OPENMESH 
+    OpenMesh::PolyMesh_ArrayKernelT<OpenMesh::DefaultTraits> mesh;
+    mesh.request_vertex_colors();
+    mesh.request_vertex_texcoords2D();
+    mesh.request_face_normals();
+
+    OpenMesh::IO::Options opt;
+    opt += OpenMesh::IO::Options::VertexColor;
+    opt += OpenMesh::IO::Options::FaceNormal;
+    opt += OpenMesh::IO::Options::VertexTexCoord;
+    opt += OpenMesh::IO::Options::Custom;
+    if (OpenMesh::IO::read_mesh(mesh, _path, opt)) {
+        openmesh_to_openvolumemesh(mesh, res.mesh);
+        res.status = ReadMeshStatus::OK;
+        res.format = MeshFormat::OM;
+    }
+    #endif //!AXOPLOTL_WITH_OPENMESH
+
     return res;
 }
 

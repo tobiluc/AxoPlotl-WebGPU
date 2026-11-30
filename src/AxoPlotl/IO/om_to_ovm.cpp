@@ -1,6 +1,5 @@
 #ifdef AXOPLOTL_WITH_OPENMESH
 #include <AxoPlotl/io/om_to_ovm.hpp>
-#include <ToLoG/mesh/cell_complex_iterators.hpp>
 #include <OpenMesh/Core/Utils/PropertyManager.hh>
 
 namespace AxoPlotl::io
@@ -100,4 +99,4 @@ void openmesh_to_openvolumemesh(const OpenMesh::PolyMesh_ArrayKernelT<OpenMesh::
 }
 
 }
-#endif //!AXOPLOTL_WITH_OPENMESH
+#endif

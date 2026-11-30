@@ -1,4 +1,3 @@
-# todo: allow plugins with external dependencies
 
 add_library(AxoPlotlCore
     AxoPlotl/geometry/spherical_harmonics.cpp
@@ -67,6 +66,9 @@ add_library(AxoPlotlCore
     AxoPlotl/gui/cursors.cpp
 )
 
+#============================
+# Link mandatory dependencies
+#============================
 target_link_libraries(AxoPlotlCore PUBLIC
     webgpu
     glfw
@@ -76,23 +78,43 @@ target_link_libraries(AxoPlotlCore PUBLIC
     ImGuiFileDialog
     nlohmann_json::nlohmann_json
     OpenVolumeMesh::OpenVolumeMesh
-    rapidobj::rapidobj
     ibex
-    ToLoG
 )
 
+#============================
+# Optional Dependencies
+#============================
+option(AXOPLOTL_WITH_OPENMESH "OpenMesh Support for AxoPlotl" ON)
 if (AXOPLOTL_WITH_OPENMESH)
-    target_link_libraries(AxoPlotlCore PUBLIC
-        OpenMeshCore
-        # OpenMeshTools
-    )
-    target_compile_definitions(AxoPlotlCore PUBLIC AXOPLOTL_WITH_OPENMESH)
+    include("${PROJECT_SOURCE_DIR}/cmake/deps/openmesh.cmake")
+    if (TARGET OpenMeshCore) 
+        target_link_libraries(AxoPlotlCore PUBLIC OpenMeshCore)
+        target_compile_definitions(AxoPlotlCore PUBLIC AXOPLOTL_WITH_OPENMESH)
+    else()
+        message(WARNING "OpenMesh requested but target OpenMeshCore was not found.")
+    endif()
+endif()
+option(AXOPLOTL_WITH_RAPIDOBJ "RapidOBJ Support for AxoPlotl" ON)
+if (AXOPLOTL_WITH_RAPIDOBJ)
+    include("${PROJECT_SOURCE_DIR}/cmake/deps/rapidobj.cmake")
+    if (TARGET rapidobj::rapidobj) 
+        target_link_libraries(AxoPlotlCore PUBLIC rapidobj::rapidobj)
+        target_compile_definitions(AxoPlotlCore PUBLIC AXOPLOTL_WITH_RAPIDOBJ)
+    else()
+        message(WARNING "RapidOBJ requested but target rapidobj::rapidobj was not found.")
+    endif()
 endif()
 
+#======================================================
+# Main Executable if you're using AxoPlotl standalone
+#======================================================
 add_executable(AxoPlotlApp
     main.cpp
 )
 
+#========================
+# For the AxoLogo :D
+#========================
 if(APPLE)
     set_target_properties(AxoPlotlApp PROPERTIES
         MACOSX_BUNDLE TRUE
@@ -110,6 +132,7 @@ if(APPLE)
     )
 endif()
 
+
 target_link_libraries(AxoPlotlApp PUBLIC
     AxoPlotlCore   
 )
@@ -118,6 +141,12 @@ target_include_directories(AxoPlotlCore PUBLIC
     ${iconfontcppheaders_SOURCE_DIR}
     # "${AXOPLOTL_EXTERNAL_DIR}/webgpu-dawn/include"
 )
+
+#==================================================
+# For convenience some folders are predefined s.t.
+# we don't have to specify the full path when
+# loading certain assets.
+#==================================================
 target_compile_definitions(AxoPlotlCore PUBLIC
 AXOPLOTL_FONTS_DIR="${CMAKE_SOURCE_DIR}/assets/fonts/"
 AXOPLOTL_SHADERS_DIR="${CMAKE_SOURCE_DIR}/assets/shaders/"

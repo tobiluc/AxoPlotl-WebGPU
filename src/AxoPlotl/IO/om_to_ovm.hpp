@@ -11,4 +11,4 @@ namespace AxoPlotl::io
 void openmesh_to_openvolumemesh(const OpenMesh::PolyMesh_ArrayKernelT<OpenMesh::DefaultTraits>& _om, VolMesh& _ovm);
 
 }
-#endif //!AXOPLOTL_WITH_OPENMESH
+#endif
