@@ -1,10 +1,7 @@
 #pragma once
 
 #include <AxoPlotl/rendering/ColorMap.hpp>
-#include "imgui.h"
 #include <AxoPlotl/core/mesh/VolMesh.hpp>
-#include <array>
-#include <iostream>
 
 namespace AxoPlotl::internal
 {

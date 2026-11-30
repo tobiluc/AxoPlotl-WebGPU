@@ -1,23 +1,19 @@
 #include "file_access.hpp"
-#include "AxoPlotl/IO/om_to_ovm.hpp"
-#include "AxoPlotl/IO/rapidobj_to_ovm.hpp"
+#include "AxoPlotl/io/om_to_ovm.hpp"
+#include "AxoPlotl/io/rapidobj_to_ovm.hpp"
 #include "OpenVolumeMesh/FileManager/FileManager.hh"
 #include "OpenVolumeMesh/IO/ovmb_read.hh"
 #include <OpenVolumeMesh/FileManager/VtkColorReader.hh>
-#include <OpenMesh/Core/IO/MeshIO.hh>
 #include <rapidobj/rapidobj.hpp>
-#include <OpenMesh/Core/IO/MeshIO.hh>
-#include <OpenMesh/Core/IO/Options.hh>
-#include <OpenMesh/Core/Mesh/PolyMesh_ArrayKernelT.hh>
-#include <AxoPlotl/IO/happly_to_ovm.hpp>
+#include <AxoPlotl/io/happly_to_ovm.hpp>
 #include <AxoPlotl/properties/OVMPropertyCodecsGLM.hpp>
 
 namespace AxoPlotl
 {
 
-IO::ReadMeshResult IO::read_mesh(const std::filesystem::path& _path)
+io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
 {
-    IO::ReadMeshResult res;
+    io::ReadMeshResult res;
     res.status = ReadMeshStatus::READ_ERROR;
 
     if (_path.extension() == ".obj") {
@@ -57,6 +53,7 @@ IO::ReadMeshResult IO::read_mesh(const std::filesystem::path& _path)
             res.format = MeshFormat::VTK;
         }
     } else {
+        #ifdef AXOPLOTL_WITH_OPENMESH
         OpenMesh::PolyMesh_ArrayKernelT<OpenMesh::DefaultTraits> mesh;
         mesh.request_vertex_colors();
         mesh.request_vertex_texcoords2D();
@@ -72,6 +69,8 @@ IO::ReadMeshResult IO::read_mesh(const std::filesystem::path& _path)
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::OM;
         }
+        #else //!AXOPLOTL_WITH_OPENMESH
+        #endif
     }
     return res;
 }

@@ -3,7 +3,7 @@
 #include <AxoPlotl/typedefs/glm.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
-#include <AxoPlotl/IO/json_glm.hpp>
+#include <AxoPlotl/io/json_glm.hpp>
 #include <AxoPlotl/utils/ViewSize.hpp>
 
 namespace AxoPlotl::internal

@@ -1,6 +1,6 @@
 #pragma once
 #include <AxoPlotl/typedefs/glm.hpp>
-#include <AxoPlotl/IO/json_glm.hpp>
+#include <AxoPlotl/io/json_glm.hpp>
 
 /**
  * Mirrors assets/shaders/includes/light.wgsl

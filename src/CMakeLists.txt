@@ -75,13 +75,19 @@ target_link_libraries(AxoPlotlCore PUBLIC
     imgui
     ImGuiFileDialog
     nlohmann_json::nlohmann_json
-    OpenMeshCore
-    # OpenMeshTools
     OpenVolumeMesh::OpenVolumeMesh
     rapidobj::rapidobj
     ibex
     ToLoG
 )
+
+if (AXOPLOTL_WITH_OPENMESH)
+    target_link_libraries(AxoPlotlCore PUBLIC
+        OpenMeshCore
+        # OpenMeshTools
+    )
+    target_compile_definitions(AxoPlotlCore PUBLIC AXOPLOTL_WITH_OPENMESH)
+endif()
 
 add_executable(AxoPlotlApp
     main.cpp

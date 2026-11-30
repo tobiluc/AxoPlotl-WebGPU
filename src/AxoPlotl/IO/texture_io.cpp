@@ -1,7 +1,7 @@
 #include "texture_io.hpp"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
-#include <AxoPlotl/IO/stb_image_write.h>
+#include <AxoPlotl/io/stb_image_write.h>
 
 namespace AxoPlotl
 {

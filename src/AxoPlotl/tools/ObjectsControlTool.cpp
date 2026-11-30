@@ -1,11 +1,8 @@
 #include "ObjectsControlTool.hpp"
-#include "AxoPlotl/AxoPlotl.hpp"
 #include "ImGuiFileDialog.h"
 #include <mach/task_info.h>
 #include <mach/mach.h>
-#include <AxoPlotl/gui/fonts.hpp>
-#include <AxoPlotl/core/Scene.hpp>
-#include <AxoPlotl/gui/fonts.hpp>
+#include <AxoPlotl/AxoPlotl.hpp>
 #include "AxoPlotl/core/objects/SegmentObject.hpp"
 #include "AxoPlotl/core/objects/SphericalHarmonicsObject.hpp"
 #include "AxoPlotl/core/objects/TetrahedronObject.hpp"

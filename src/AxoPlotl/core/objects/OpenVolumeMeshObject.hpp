@@ -1,6 +1,5 @@
 #pragma once
 
-#include "AxoPlotl/gui/properties/property_settings.hpp"
 #include <AxoPlotl/rendering/renderers/renderers.hpp>
 #include "AxoPlotl/core/objects/ObjectBase.hpp"
 #include <AxoPlotl/core/mesh/VolMeshBuffers.hpp>

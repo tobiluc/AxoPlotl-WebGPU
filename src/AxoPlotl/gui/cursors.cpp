@@ -1,6 +1,5 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "cursors.hpp"
-#include <vector>
 #include <AxoPlotl/io/stbi_image.h>
 #include <iostream>
 

@@ -1,6 +1,6 @@
-#include <AxoPlotl/IO/happly_to_ovm.hpp>
+#include <AxoPlotl/io/happly_to_ovm.hpp>
 
-namespace AxoPlotl::IO
+namespace AxoPlotl::io
 {
 
 void happly_to_openvolumemesh(happly::PLYData &_data, VolMesh& _ovm)

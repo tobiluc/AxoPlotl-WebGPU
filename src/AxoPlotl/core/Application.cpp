@@ -14,9 +14,8 @@
 #include <AxoPlotl/rendering/wgpu_commons.hpp>
 #include <OpenVolumeMesh/IO/ovmb_write.hh>
 #include <imgui_internal.h>
-#include <AxoPlotl/IO/texture_io.hpp>
+#include <AxoPlotl/io/texture_io.hpp>
 #include <AxoPlotl/utils/ScopeExit.hpp>
-#include "AxoPlotl/AxoPlotl.hpp"
 #include "AxoPlotl/gui/cursors.hpp"
 
 #ifdef WEBGPU_BACKEND_WGPU

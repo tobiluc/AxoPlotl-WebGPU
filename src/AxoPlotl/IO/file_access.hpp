@@ -3,7 +3,7 @@
 #include <filesystem>
 #include <AxoPlotl/core/mesh/VolMesh.hpp>
 
-namespace AxoPlotl::IO
+namespace AxoPlotl::io
 {
 
 enum class MeshFormat {

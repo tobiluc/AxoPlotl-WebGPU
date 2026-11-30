@@ -1,7 +1,7 @@
 #pragma once
 
 #include "AxoPlotl/rendering/MyGpuContext.hpp"
-#include <AxoPlotl/IO/read_shader.hpp>
+#include <AxoPlotl/io/read_shader.hpp>
 #include <AxoPlotl/rendering/helpers/BufferData.hpp>
 #include <AxoPlotl/rendering/helpers/multisampling.hpp>
 
@@ -52,7 +52,7 @@ inline wgpu::ShaderModule create_mesh_shader_module_from_file(
     // Specify the WGSL part of the shader module descriptor
     wgpu::ShaderSourceWGSL wgslDesc = {};
     wgslDesc.chain.sType = wgpu::SType::ShaderSourceWGSL;
-    std::string parsed_shader_code = IO::parse_shader_file_with_includes(_path);
+    std::string parsed_shader_code = io::parse_shader_file_with_includes(_path);
     wgslDesc.code = wgpu::StringView(parsed_shader_code.c_str());
 
     wgpu::ShaderModuleDescriptor desc = {};

@@ -1,9 +1,10 @@
 #pragma once
-#include "AxoPlotl/core/objects/BaseObject.hpp"
+#if 0
+#include "AxoPlotl/core/objects/ObjectBase.hpp"
 #include <filesystem>
 #include <nlohmann/json.hpp>
 
-namespace AxoPlotl::IO
+namespace AxoPlotl::io
 {
 
 using WriterFunc = std::function<bool(
@@ -76,17 +77,18 @@ void register_type(
 
 // bool OpenVolumeMeshObject::save_to_file(const std::filesystem::path& _path) const
 // {
-//     return OVM::IO::ovmb_write(_path, mesh())
-//     == OVM::IO::WriteResult::Ok;
+//     return OVM::io::ovmb_write(_path, mesh())
+//     == OVM::io::WriteResult::Ok;
 // }
-// struct ObjectIO
+// struct Objectio
 // {
 //     std::filesystem::path path;
-//     ObjectIOTraits traits;
-//     NLOHMANN_DEFINE_TYPE_INTRUSIVE(ObjectIO,
+//     ObjectioTraits traits;
+//     NLOHMANN_DEFINE_TYPE_INTRUSIVE(Objectio,
 //                                    path, traits);
 // };
 
 // TODO: How to do this?
 
 }
+#endif

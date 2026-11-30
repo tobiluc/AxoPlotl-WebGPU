@@ -1,5 +1,6 @@
 #include "PropertyRendererSettingsBool.hpp"
 #include "AxoPlotl/gui/widgets/draw_histogram.hpp"
+#include <imgui.h>
 
 namespace AxoPlotl::internal
 {

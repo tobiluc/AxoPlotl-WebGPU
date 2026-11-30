@@ -3,6 +3,7 @@
 #include <AxoPlotl/core/Application.hpp>
 #include <AxoPlotl/Config.hpp>
 #include <AxoPlotl/tools/tools.hpp>
+#include <AxoPlotl/gui/fonts.hpp>
 
 namespace AxoPlotl
 {

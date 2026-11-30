@@ -1,6 +1,5 @@
 #pragma once
 
-#include "AxoPlotl/rendering/wgpu_commons.hpp"
 #include <AxoPlotl/core/mesh/VolMesh.hpp>
 #include <AxoPlotl/rendering/renderers/RendererBase.hpp>
 #include "VolMeshBits.hpp"

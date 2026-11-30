@@ -1,7 +1,6 @@
 
 #include "Viewport.hpp"
 
-#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <AxoPlotl/core/Application.hpp>

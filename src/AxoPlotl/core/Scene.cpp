@@ -1,5 +1,5 @@
 #include "Scene.hpp"
-#include "AxoPlotl/IO/file_access.hpp"
+#include "AxoPlotl/io/file_access.hpp"
 #include <AxoPlotl/core/Application.hpp>
 #include <fstream>
 
@@ -36,8 +36,8 @@ std::shared_ptr<OpenVolumeMeshObject> Scene::add_mesh(VolMesh &&_mesh)
 
 std::shared_ptr<OpenVolumeMeshObject> Scene::add_mesh(const std::filesystem::path& _path)
 {
-    auto rr = IO::read_mesh(_path);
-    if (rr.status != IO::ReadMeshStatus::OK) {
+    auto rr = io::read_mesh(_path);
+    if (rr.status != io::ReadMeshStatus::OK) {
         return nullptr;
     }
     return add_object<OpenVolumeMeshObject>(std::move(rr.mesh), _path);
@@ -135,11 +135,11 @@ bool Scene::save_to_file(const std::filesystem::path& _path) const
     {
         nlohmann::json j(*this);
 
-        // std::vector<ObjectIO> out;
+        // std::vector<Objectio> out;
         // out.reserve(num_objects());
         // for (const auto& obj : objects_) {
         //     if (obj->deleted()) {continue;}
-        //     ObjectIO o;
+        //     Objectio o;
         //     o.path =
         //         std::to_string(obj->id()) +
         //         "_" + obj->name() +
@@ -179,7 +179,7 @@ bool Scene::load_from_file(const std::filesystem::path& _path)
         //     obj->deleted() = true;
         // }
         // if (j.contains("objects")) {
-        //     for (const ObjectIO& i : j.at("objects")) {
+        //     for (const Objectio& i : j.at("objects")) {
         //         if (i.traits.type_id == "ovm_obj") {
         //             this->add_mesh(i.path);
         //         }

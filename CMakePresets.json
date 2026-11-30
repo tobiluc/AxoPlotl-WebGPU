@@ -12,7 +12,9 @@
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/build/debug",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug"
+                "CMAKE_BUILD_TYPE": "Debug",
+                "AXOPLOTL_BUILD_EXAMPLES": "ON",
+                "AXOPLOTL_WITH_OPENMESH": "ON"
             }
         },
         {
@@ -21,7 +23,9 @@
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/build/release",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release"
+                "CMAKE_BUILD_TYPE": "Release",
+                "AXOPLOTL_BUILD_EXAMPLES": "OFF",
+                "AXOPLOTL_WITH_OPENMESH": "ON"
             }
         }
     ]

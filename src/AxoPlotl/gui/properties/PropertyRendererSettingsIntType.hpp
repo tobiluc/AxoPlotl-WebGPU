@@ -6,6 +6,7 @@
 #include "PropertyRendererSettingsBase.hpp"
 #include <AxoPlotl/gui/widgets/draw_range_sliders.hpp>
 #include <AxoPlotl/gui/widgets/draw_histogram.hpp>
+#include <imgui.h>
 
 namespace AxoPlotl::internal
 {
