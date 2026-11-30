@@ -71,7 +71,8 @@ public:
         fov_,
         use_ortho_,
         orbit_target_, eye_position_,
-        orientation_
+        orientation_,
+        locked_
     );
 };
 

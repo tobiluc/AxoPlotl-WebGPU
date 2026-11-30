@@ -44,7 +44,7 @@ if (NOT TARGET ImGuiFileDialog)
     message(STATUS "Fetching ImGuiFileDialog")
     FetchContent_Declare(ImGuiFileDialog
         GIT_REPOSITORY https://github.com/aiekick/ImGuiFileDialog.git
-        GIT_TAG badc2befb4083cdc3db335d7c9f2408dc25aeb03
+        GIT_TAG badc2befb4083cdc3db335d7c9f2408dc25aeb03  # November 2026
         SOURCE_DIR "${AXOPLOTL_EXTERNAL_DIR}/ImGuiFileDialog"
     )
     FetchContent_MakeAvailable(ImGuiFileDialog)

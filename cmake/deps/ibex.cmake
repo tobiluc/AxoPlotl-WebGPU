@@ -6,8 +6,4 @@ if (NOT TARGET ibex)
         SOURCE_DIR "${AXOPLOTL_EXTERNAL_DIR}/ibex"
     )
     FetchContent_MakeAvailable(ibex)
-    # add_library(ibex STATIC
-    #     ${AXOPLOTL_EXTERNAL_DIR}/ibex/ibex.cpp
-    # )
-    #target_include_directories(ibex PUBLIC ${AXOPLOTL_EXTERNAL_DIR}/ibex)
 endif()
