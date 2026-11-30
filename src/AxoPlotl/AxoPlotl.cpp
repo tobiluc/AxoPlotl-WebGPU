@@ -1,3 +1,4 @@
+#define WEBGPU_CPP_IMPLEMENTATION
 #include <AxoPlotl/AxoPlotl.hpp>
 #include <AxoPlotl/core/Application.hpp>
 #include <mach/task_info.h>
