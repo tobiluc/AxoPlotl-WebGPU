@@ -6,14 +6,14 @@ if (NOT TARGET imgui)
     FetchContent_Declare(imgui
         GIT_REPOSITORY https://github.com/ocornut/imgui.git
         GIT_TAG docking
-        SOURCE_DIR "${EXTERNAL_DIR}/imgui"
+        SOURCE_DIR "${AXOPLOTL_EXTERNAL_DIR}/imgui"
     )
     FetchContent_MakeAvailable(imgui)
     #add_definitions(-DIMGUI_IMPL_WEBGPU_BACKEND_DAWN)
     # add_definitions(-DIMGUI_IMPL_WEBGPU_BACKEND_WGPU)
     #add_definitions(-DWGPU_SKIP_PROMOTED_STRUCTS)
 
-    set(IMGUI_DIR "${EXTERNAL_DIR}/imgui")
+    set(IMGUI_DIR "${AXOPLOTL_EXTERNAL_DIR}/imgui")
     add_library(imgui STATIC
         ${IMGUI_DIR}/backends/imgui_impl_wgpu.cpp
         ${IMGUI_DIR}/backends/imgui_impl_glfw.cpp
@@ -34,7 +34,7 @@ if (NOT TARGET imgui)
     target_link_libraries(imgui PUBLIC webgpu webgpu_dawn glfw)
 
     set_source_files_properties(
-        "${EXTERNAL_DIR}/imgui/backends/imgui_impl_wgpu.cpp"
+        "${AXOPLOTL_EXTERNAL_DIR}/imgui/backends/imgui_impl_wgpu.cpp"
         PROPERTIES COMPILE_FLAGS "-x objective-c++"
     )
 
@@ -44,7 +44,7 @@ if (NOT TARGET ImGuiFileDialog)
     message(STATUS "Fetching ImGuiFileDialog")
     FetchContent_Declare(ImGuiFileDialog
         GIT_REPOSITORY https://github.com/aiekick/ImGuiFileDialog.git
-        SOURCE_DIR "${EXTERNAL_DIR}/ImGuiFileDialog"
+        SOURCE_DIR "${AXOPLOTL_EXTERNAL_DIR}/ImGuiFileDialog"
     )
     FetchContent_MakeAvailable(ImGuiFileDialog)
     target_link_libraries(ImGuiFileDialog PUBLIC imgui)

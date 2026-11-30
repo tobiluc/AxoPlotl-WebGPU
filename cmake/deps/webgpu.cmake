@@ -1,6 +1,6 @@
 if (NOT EMSCRIPTEN)
     set(GLFW_BUILD_SHARED_LIBS ON)
-    add_subdirectory("${EXTERNAL_DIR}/glfw")
+    add_subdirectory("${AXOPLOTL_EXTERNAL_DIR}/glfw")
 else()
     add_library(glfw INTERFACE)
     target_link_options(glfw INTERFACE -sUSE_GLFW=3)
@@ -9,7 +9,7 @@ endif()
 FetchContent_Declare(webgpu-dawn
     GIT_REPOSITORY https://github.com/eliemichel/WebGPU-distribution.git
     GIT_TAG dawn-7069
-    SOURCE_DIR "${EXTERNAL_DIR}/webgpu-dawn"
+    SOURCE_DIR "${AXOPLOTL_EXTERNAL_DIR}/webgpu-dawn"
 )
 FetchContent_MakeAvailable(webgpu-dawn)
 
@@ -41,4 +41,4 @@ endif()
 # { .format = WGPUVertexFormat_Float32x2, .offset = (uint64_t)offsetof(ImDrawVert, col), .shaderLocation = 2 },
 # Line 998: Comment out (// case WGPUDeviceLostReason_CallbackCancelled: return "CallbackCancelled";)
 
-add_subdirectory("${EXTERNAL_DIR}/glfw3webgpu")
+add_subdirectory("${AXOPLOTL_EXTERNAL_DIR}/glfw3webgpu")

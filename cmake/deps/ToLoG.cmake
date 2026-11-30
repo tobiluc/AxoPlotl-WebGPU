@@ -5,7 +5,7 @@ if (NOT TARGET ToLoG)
     FetchContent_Declare(ToLoG
         GIT_REPOSITORY https://github.com/tobiluc/ToLoG.git
         GIT_TAG        main
-        SOURCE_DIR "${EXTERNAL_DIR}/ToLoG"
+        SOURCE_DIR "${AXOPLOTL_EXTERNAL_DIR}/ToLoG"
     )
     FetchContent_MakeAvailable(ToLoG)
 endif()

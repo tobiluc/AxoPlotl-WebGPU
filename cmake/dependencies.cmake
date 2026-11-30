@@ -1,7 +1,7 @@
 include(FetchContent)
 set(FETCHCONTENT_UPDATES_DISCONNECTED TRUE)
-set(SUBMODULES_DIR "${PROJECT_SOURCE_DIR}/submodules")
-set(EXTERNAL_DIR "${PROJECT_SOURCE_DIR}/external")
+set(AXOPLOTL_SUBMODULES_DIR "${PROJECT_SOURCE_DIR}/submodules")
+set(AXOPLOTL_EXTERNAL_DIR "${PROJECT_SOURCE_DIR}/external")
 
 include("${PROJECT_SOURCE_DIR}/cmake/deps/OpenVolumeMesh.cmake")
 include("${PROJECT_SOURCE_DIR}/cmake/deps/OpenMesh.cmake")

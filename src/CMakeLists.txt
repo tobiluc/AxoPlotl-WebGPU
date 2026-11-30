@@ -110,7 +110,7 @@ target_link_libraries(AxoPlotlApp PUBLIC
 
 target_include_directories(AxoPlotlCore PUBLIC
     ${iconfontcppheaders_SOURCE_DIR}
-    # "${EXTERNAL_DIR}/webgpu-dawn/include"
+    # "${AXOPLOTL_EXTERNAL_DIR}/webgpu-dawn/include"
 )
 target_compile_definitions(AxoPlotlCore PUBLIC
 AXOPLOTL_FONTS_DIR="${CMAKE_SOURCE_DIR}/assets/fonts/"
