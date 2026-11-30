@@ -472,7 +472,10 @@ void Application::on_window_resize(float width, float height)
 
 void Application::cleanup()
 {
-    if (state_ != State::FINISHED_RUN_OK && state_ != State::FINISHED_RUN_ERROR) {
+    if (state_ != State::INITIALIZED &&
+        state_ != State::FINISHED_RUN_OK &&
+        state_ != State::FINISHED_RUN_ERROR)
+    {
         return;
     }
 
