@@ -176,10 +176,14 @@ bool Camera::draw_settings_ui()
         gui::InputSliderOptions{.step=0.1f, .min=0.5f, .max=1.0f});
 
     changed |= gui::InputSlider3(
-        "Orbit Center", &orbit_center_[0]);
+        "Orbit Center", &t_orbit_center_[0]);
 
-    if (ImGui::InputFloat4("Orientation (xyzw)", &orientation_[0])) {
-        orientation_ = glm::normalize(orientation_);
+    changed |= gui::InputSlider(
+        "Orbit Distance", &t_orbit_distance_,
+        gui::InputSliderOptions{.step=1.0f, .min=near_plane_, .max=far_plane_});
+
+    if (ImGui::InputFloat4("Orientation (xyzw)", &t_orientation_[0])) {
+        t_orientation_ = glm::normalize(t_orientation_);
         changed = true;
     }
 
