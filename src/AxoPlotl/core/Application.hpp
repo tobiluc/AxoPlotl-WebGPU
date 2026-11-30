@@ -17,7 +17,20 @@ namespace AxoPlotl
 
 class Application
 {
+public:
+    enum class State {
+        UNINITIALIZED,
+        INITIALIZED,
+        RENDER_TICK,
+        UPDATE_TICK,
+        FIXED_UPDATE_TICK,
+        FINISHED_RUN_OK,
+        FINISHED_RUN_ERROR,
+        CLEARED
+    };
+
 private:
+    State state_ = State::UNINITIALIZED;
 
     struct Time {
         unsigned long long tick_counter_ = 0;
@@ -30,10 +43,6 @@ private:
         void tick();
         bool should_update_fixed();
     } time_;
-
-    struct Inspector {
-        bool enabled = true;
-    } inspector_;
 
     struct Requests {
         bool reset_layout = false;
@@ -60,19 +69,17 @@ private:
     std::vector<std::unique_ptr<Scene>> scenes_;
     uint32_t current_scene_index_ = 0;
 
-    bool initialized_ = false;
-
 public:
     Application();
 
     ~Application();
 
-    bool is_initialized() const {return initialized_;}
+    State state() const {return state_;}
 
     // init everything and return true if it went all right
     bool init(Config _cfg = Config());
 
-    int run();
+    void run(const std::optional<unsigned long long> _num_ticks = std::nullopt);
 
     void cleanup();
 
@@ -132,8 +139,12 @@ public:
         deferred_calls_.push_back(_f);
     }
 
-    bool& inspector_enabled() {
-        return inspector_.enabled;
+    void set_inspector_callback(InspectorCallback _callback) {
+        this->config_.inspector_callback = _callback;
+    }
+
+    const Config& config() const {
+        return config_;
     }
 
     constexpr float ticks_per_second() const {

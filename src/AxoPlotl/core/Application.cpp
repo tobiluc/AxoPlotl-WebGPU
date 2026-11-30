@@ -147,7 +147,14 @@ bool Application::init_glfw()
 bool Application::init(Config _cfg)
 {
     // Create Window
-    if (initialized_ || !init_glfw()) {return false;}
+    if (state_ != State::UNINITIALIZED) {
+        std::cerr << "Calling init() when state is not UNINITIALIZED. Call init() -> run() -> cleanup()" << std::endl;
+        return false;
+    }
+    if (!init_glfw()) {return false;}
+
+    state_ = State::UNINITIALIZED;
+
     this->config_ = _cfg;
 
     //-----------
@@ -223,8 +230,8 @@ bool Application::init(Config _cfg)
     //-----------
     cursor_ = gui::load_cursor(config_.cursor);
 
+    state_ = State::INITIALIZED;
     std::cout << "AxoPlotlApp initialized." << std::endl;
-    initialized_ = true;
     return true;
 }
 
@@ -233,16 +240,18 @@ void Application::frame_tick()
     //------------------
     // Frame Update
     //------------------
+    state_ = State::UPDATE_TICK;
     time_.tick();
     Mouse::reduce_deltas();
     glfwPollEvents();
     Mouse::update(window_);
-    while (time_.should_update_fixed()) {
-        if (!scene().deleted()) {
+    if (!scene().deleted()) {
+        scene().update(time_.delta_time_);
+        state_ = State::FIXED_UPDATE_TICK;
+        while (time_.should_update_fixed()) {
             scene().fixed_update(time_.fixed_delta_time_);
         }
     }
-    if (!scene().deleted()) {scene().update(time_.delta_time_);}
 
     //------------------
     // Frame Maintenance
@@ -274,6 +283,7 @@ void Application::frame_tick()
     //------------------
     // Acquire Surface
     //------------------
+    state_ = State::RENDER_TICK;
     wgpu::SurfaceTexture surface_texture{};
 
     render_context_.surface.getCurrentTexture(&surface_texture);
@@ -423,15 +433,15 @@ void Application::frame_tick()
     });
 }
 
-int Application::run()
+void Application::run(const std::optional<unsigned long long> _num_ticks)
 {
-    int status = 0;
-    if (!initialized_) { // safety measure
-        if (!init(config_)) {
-            return (status = 1);
-        }
+    if (state_ != State::INITIALIZED) {
+        std::cerr << "Calling run() when state is not INITIALIZED. Call init() -> run() -> cleanup()" << std::endl;
+        return;
     }
-    auto n_ticks = config_.num_ticks;
+
+    int status = 0;
+    auto n_ticks = _num_ticks;
     glfwSetWindowShouldClose(window(), GLFW_FALSE); // reopen window
     if (n_ticks.has_value()) {
         *n_ticks = std::max(*n_ticks, 1llu);
@@ -441,11 +451,11 @@ int Application::run()
             frame_tick();
         } catch (const std::exception& _e) {
             std::cerr << "AxoPlotl - FATAL ERROR: " << _e.what() << std::endl;
-            status = 1;
-            break;
+            state_ = State::FINISHED_RUN_ERROR;
+            return;
         }
     }
-    return status;
+    state_ = State::FINISHED_RUN_OK;
 }
 
 void Application::on_window_resize(float width, float height)
@@ -462,7 +472,9 @@ void Application::on_window_resize(float width, float height)
 
 void Application::cleanup()
 {
-    if (!initialized_) {return;}
+    if (state_ != State::FINISHED_RUN_OK && state_ != State::FINISHED_RUN_ERROR) {
+        return;
+    }
 
     ImGui_ImplGlfw_Shutdown();
     ImGui_ImplWGPU_Shutdown();
@@ -483,7 +495,7 @@ void Application::cleanup()
 
     std::cout << "AxoPlotlApp cleared." << std::endl;
 
-    initialized_ = false;
+    state_ = State::CLEARED;
 }
 
 bool Application::init_imgui()
@@ -576,7 +588,7 @@ void Application::draw_main_menu_bar_ui()
         if (ImGui::BeginMenu("Appearance"))
         {
             if (ImGui::BeginMenu("Layout")) {
-                ImGui::Checkbox("Enable Inspector", &inspector_.enabled);
+                ImGui::Checkbox("Enable Inspector", &config_.inspector_enabled_);
                 requests_.reset_layout |= ImGui::Button("Reset Layout");
                 ImGui::EndMenu(); //!Inspector Settings
             }
@@ -619,7 +631,7 @@ void Application::draw_main_menu_bar_ui()
 
 void Application::draw_inspector_ui()
 {
-    if (!inspector_.enabled) {return;}
+    if (!config_.inspector_enabled_) {return;}
 
     if (!ImGui::Begin("Inspector")) {
         ImGui::End();
@@ -691,7 +703,7 @@ void Application::draw_editor_ui()
 
     // Rebuild the layout when requested.
     if (requests_.reset_layout) {
-        inspector_.enabled = true;
+        config_.inspector_enabled_ = true;
         build_default_layout(dockspace_id);
         requests_.reset_layout = false;
     }

@@ -12,12 +12,9 @@ int main(int argc, char* argv[])
 
     AxoPlotl::Application axoplotl;
 
-    // We run the application for 100 frames.
-    AxoPlotl::Config cfg;
-    cfg.num_ticks = 100;
 
     // AxoPlotl needs to be initialized first.
-    if (!axoplotl.init(cfg)) {
+    if (!axoplotl.init()) {
       std::cerr << "Failed to initialize AxoPlotl" << std::endl;
       return 1;
     }
@@ -32,7 +29,8 @@ int main(int argc, char* argv[])
     // things like colors/line thickness/...
     // Similarly, you could configure axoplotl.scene().directional_light
 
-    axoplotl.run();
+    // We run the application for 100 ticks
+    axoplotl.run(100);
 
     axoplotl.save_viewport_screenshot(
         out_image_path,

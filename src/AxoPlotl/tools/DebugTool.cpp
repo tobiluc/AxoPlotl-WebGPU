@@ -19,8 +19,9 @@ InspectorTool DebugTool()
     tool.icon = ICON_FA_BUG;
     tool.inspector_callback = [](Application* _app)
     {
-    if (ImGui::CollapsingHeader("Performance"))
+    if (ImGui::CollapsingHeader("Application"))
     {
+        ImGui::Text("State: %d", _app->state());
         ImGui::Text("%f MB", AxoPlotl::memory_usage_mb());
         ImGui::Text("%f/%f FPS", _app->ticks_per_second(), _app->fixed_ticks_per_second());
         ImGui::Text("Draw Frames: %d", internal::num_scene_redraw_frames());

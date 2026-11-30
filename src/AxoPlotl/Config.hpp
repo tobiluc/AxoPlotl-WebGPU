@@ -7,10 +7,12 @@
 namespace AxoPlotl
 {
 
+using InspectorCallback = std::function<void(Application*)>;
+
 struct Config
 {
-    std::function<void(Application*)> inspector_callback = [](Application*){};
-    std::optional<unsigned long long> num_ticks = std::nullopt;
+    bool inspector_enabled_ = true;
+    InspectorCallback inspector_callback = [](Application*){};
     // struct Rendering {
     //     bool headless = false;
     //     uint32_t msaa_samples = 1;
