@@ -447,9 +447,6 @@ int Application::run()
             break;
         }
     }
-    if (!config_.manual_cleanup) {
-        cleanup();
-    }
     return status;
 }
 

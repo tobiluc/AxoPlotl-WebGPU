@@ -6,6 +6,9 @@
 
 namespace AxoPlotl
 {
+
+// Convenience Access to a static Application
+AxoPlotl::Application& AxoPlotl();
     
 float memory_usage_mb();
 

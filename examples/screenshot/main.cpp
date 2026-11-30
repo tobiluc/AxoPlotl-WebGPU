@@ -13,11 +13,9 @@ int main(int argc, char* argv[])
 
     AxoPlotl::Application axoplotl;
 
-    // We run the application for 100 frames. Normally textures and other resources are released
-    // after run is called, so we set manual_cleanup=true.
+    // We run the application for 100 frames.
     AxoPlotl::Config cfg;
     cfg.num_ticks = 100;
-    cfg.manual_cleanup = true;
 
     // AxoPlotl needs to be initialized first.
     if (!axoplotl.init(cfg)) {

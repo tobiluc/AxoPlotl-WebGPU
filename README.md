@@ -16,8 +16,6 @@ You can find several examples in the examples directory.
 
 int main()
 {
-    AxoPlotl::Application axoplotl;
-
     // You can add custom UI code via the inspector callback.
     // This is shown in a side panel
     // There are some predefined "tools" that can be used here
@@ -27,7 +25,7 @@ int main()
     cfg.inspector_callback = AxoPlotl::gui::default_inspector_callback();
 
     // Always call init() first!
-    if (!axoplotl.init()) {
+    if (!AxoPlotl::AxoPlotl().init()) {
         std::cerr << "ERROR: Failed to initialize AxoPlotl" << std::endl;
         return 1;
     }
@@ -35,12 +33,15 @@ int main()
     // Add an OpenVolumeMesh from a file
     // The scene holds an object collection that is automatically
     // rendered. In this case, we want to visualize an existing property
-    auto obj = axoplotl.scene().add_mesh("coolmesh.ovmb");
+    auto obj = AxoPlotl::AxoPlotl().scene().add_mesh("coolmesh.ovmb");
     obj->visualize_property("v_weights");
 
     // Show the application window. While running, you can still add new meshes, visualize properties,
     // and more. If the window is closed, the program continues and the app is reset can be used again.
-    axoplotl.run();
+    AxoPlotl::AxoPlotl().run();
+
+    // Don't forget to cleanup after you're done
+    AxoPlotl::AxoPlotl().cleanup();
     
     return 0;
 }

@@ -10,33 +10,33 @@ int main()
         "../../../../assets/meshes/torus.obj"
     };
 
-    AxoPlotl::Application axoplotl;
-
     AxoPlotl::Config cfg{};
     cfg.inspector_callback = AxoPlotl::gui::default_inspector_callback();
 
     // AxoPlotl needs to be initialized first.
-    if (!axoplotl.init(cfg)) {
+    if (!AxoPlotl::AxoPlotl().init(cfg)) {
         std::cerr << "Failed to initialize AxoPlotl" << std::endl;
         return 1;
     }
 
     // Let's add the first mesh to the default scene
-    axoplotl.scene().add_mesh(mesh_files[0]);
-    axoplotl.scene().name = "Sphere";
+    AxoPlotl::AxoPlotl().scene().add_mesh(mesh_files[0]);
+    AxoPlotl::AxoPlotl().scene().name = "Sphere";
 
     // Add another scene with the name "Cube" with another mesh
-    axoplotl.add_scene("Cube").add_mesh(mesh_files[1]);
+    AxoPlotl::AxoPlotl().add_scene("Cube").add_mesh(mesh_files[1]);
 
     // And another one with slightly different syntax
-    auto& scene = axoplotl.add_scene("Donut");
+    auto& scene = AxoPlotl::AxoPlotl().add_scene("Donut");
     scene.add_mesh(mesh_files[2]);
 
     // Set the active scene
-    axoplotl.set_scene("Cube");
+    AxoPlotl::AxoPlotl().set_scene("Cube");
 
     // Finally, run the application
-    axoplotl.run();
+    AxoPlotl::AxoPlotl().run();
+
+    AxoPlotl::AxoPlotl().cleanup();
 
     return 0;
 }

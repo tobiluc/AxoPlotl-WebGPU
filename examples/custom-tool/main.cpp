@@ -4,10 +4,6 @@
 
 int main()
 {
-    AxoPlotl::Application axoplotl;
-
-    AxoPlotl::Config cfg;
-
     int num_points = 10000;
     std::shared_ptr<AxoPlotl::OpenVolumeMeshObject> my_mesh_obj;
 
@@ -42,7 +38,7 @@ int main()
                     v_prop[vh] = prop_dist(gen);
                 }
 
-                my_mesh_obj = axoplotl.scene().add_mesh(std::move(mesh));
+                my_mesh_obj = app->scene().add_mesh(std::move(mesh));
                 my_mesh_obj->name() = "My Mesh";
                 my_mesh_obj->renderers().vertex_renderer().point_size() = 20.0f;
             }
@@ -58,14 +54,17 @@ int main()
     });
 
     // Set the inspector to a menubar of tools.
+    AxoPlotl::Config cfg;
     cfg.inspector_callback = AxoPlotl::gui::inspector_tools_callback(tools);
 
     // Initialize and run
-    if (!axoplotl.init(cfg)) {
+    if (!AxoPlotl::AxoPlotl().init(cfg)) {
       std::cerr << "Failed to initialize AxoPlotl" << std::endl;
       return 1;
     }
-    axoplotl.run();
+    AxoPlotl::AxoPlotl().run();
+
+    AxoPlotl::AxoPlotl().cleanup();
 
     return 0;
 }

@@ -6,6 +6,11 @@
 namespace AxoPlotl
 {
 
+AxoPlotl::Application& AxoPlotl() {
+    static AxoPlotl::Application axoplotl;
+    return axoplotl;
+}
+
 float memory_usage_mb()
 {
     mach_task_basic_info info{};
