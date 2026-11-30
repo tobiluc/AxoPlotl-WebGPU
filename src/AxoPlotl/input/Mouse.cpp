@@ -34,6 +34,8 @@ void Mouse::update(GLFWwindow* window)
 
     Mouse::SCROLL_DELTA[0] = 0;
     Mouse::SCROLL_DELTA[1] = 0;
+    Mouse::POSITION_DELTA[0] = 0;
+    Mouse::POSITION_DELTA[1] = 0;
 }
 
 void mouse_callback(GLFWwindow* window, double mouse_x, double mouse_y)
