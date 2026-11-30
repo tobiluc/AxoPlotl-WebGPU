@@ -70,6 +70,7 @@ add_library(AxoPlotlCore
 #==============================
 include(FetchContent)
 set(FETCHCONTENT_UPDATES_DISCONNECTED TRUE)
+set(AXOPLOTL_ROOT_DIR "${PROJECT_SOURCE_DIR}")
 set(AXOPLOTL_EXTERNAL_DIR "${PROJECT_SOURCE_DIR}/external")
 set(AXOPLOTL_EXTERNAL_BUILD_DIR "${PROJECT_BINARY_DIR}/external")
 
