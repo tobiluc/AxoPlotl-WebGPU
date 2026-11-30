@@ -13,6 +13,7 @@ public:
     enum class Button {LEFT, RIGHT, MIDDLE};
 
     static void update(GLFWwindow* window);
+    static void reset_deltas();
 
     static float POSITION[2];
     static float POSITION_DELTA[2];

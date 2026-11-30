@@ -31,7 +31,10 @@ void Mouse::update(GLFWwindow* window)
     Mouse::MIDDLE_JUST_PRESSED = !Mouse::MIDDLE_PRESSED && (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE) == GLFW_PRESS);
     Mouse::MIDDLE_PRESSED = (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE) == GLFW_PRESS);
     Mouse::MIDDLE_JUST_RELEASED = (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE) == GLFW_RELEASE);
+}
 
+void Mouse::reset_deltas()
+{
     Mouse::SCROLL_DELTA[0] = 0;
     Mouse::SCROLL_DELTA[1] = 0;
     Mouse::POSITION_DELTA[0] = 0;

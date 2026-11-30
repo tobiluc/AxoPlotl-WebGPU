@@ -234,16 +234,15 @@ void Application::frame_tick()
     // Frame Update
     //------------------
     time_.tick();
-    Mouse::update(window_);
+    Mouse::reset_deltas();
     glfwPollEvents();
+    Mouse::update(window_);
     while (time_.should_update_fixed()) {
         if (!scene().deleted()) {
             scene().fixed_update(time_.fixed_delta_time_);
         }
     }
-    if (!scene().deleted()) {
-        scene().update(time_.delta_time_);
-    }
+    if (!scene().deleted()) {scene().update(time_.delta_time_);}
 
     //------------------
     // Frame Maintenance
