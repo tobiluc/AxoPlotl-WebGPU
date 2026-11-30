@@ -6,8 +6,6 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
-include("${PROJECT_SOURCE_DIR}/cmake/dependencies.cmake")
-
 add_subdirectory(src)
 
 option(AXOPLOTL_BUILD_EXAMPLES "Build Examples" ON)

@@ -1,0 +1,23 @@
+# Optional Dependencies
+
+option(AXOPLOTL_WITH_OPENMESH "OpenMesh Support for AxoPlotl" ON)
+if (AXOPLOTL_WITH_OPENMESH)
+    include("${PROJECT_SOURCE_DIR}/cmake/deps/openmesh.cmake")
+    if (TARGET OpenMeshCore) 
+        target_link_libraries(AxoPlotlCore PUBLIC OpenMeshCore)
+        target_compile_definitions(AxoPlotlCore PUBLIC AXOPLOTL_WITH_OPENMESH)
+    else()
+        message(FATAL_ERROR "OpenMesh requested but target OpenMeshCore was not found.")
+    endif()
+endif()
+
+option(AXOPLOTL_WITH_RAPIDOBJ "RapidOBJ Support for AxoPlotl" ON)
+if (AXOPLOTL_WITH_RAPIDOBJ)
+    include("${PROJECT_SOURCE_DIR}/cmake/deps/rapidobj.cmake")
+    if (TARGET rapidobj::rapidobj) 
+        target_link_libraries(AxoPlotlCore PUBLIC rapidobj::rapidobj)
+        target_compile_definitions(AxoPlotlCore PUBLIC AXOPLOTL_WITH_RAPIDOBJ)
+    else()
+        message(FATAL_ERROR "RapidOBJ requested but target rapidobj::rapidobj was not found.")
+    endif()
+endif()
