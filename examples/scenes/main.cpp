@@ -1,4 +1,3 @@
-#define WEBGPU_CPP_IMPLEMENTATION
 #include <AxoPlotl/AxoPlotl.hpp>
 #include <AxoPlotl/tools/tools.hpp>
 
