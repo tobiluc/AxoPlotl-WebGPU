@@ -88,7 +88,7 @@ void Camera::process_input(float _dt)
     }
 }
 
-void Camera::update(float _dt)
+void Camera::fixed_update(float _dt)
 {
     const float alpha = 1.0f - std::exp(-(1.0f/smoothness_) * _dt);
 

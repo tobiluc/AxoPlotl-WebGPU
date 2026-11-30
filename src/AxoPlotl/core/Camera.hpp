@@ -50,11 +50,9 @@ public:
 
     void process_input(float _dt);
 
-    void update(float _dt);
+    void fixed_update(float _dt);
 
-    void set_default() {
-        *this = Camera();
-    }
+    void set_default() {*this = Camera();}
 
     void zoom_to_box(const Vec3& min, const Vec3& max, const float _padding = 0.1);
 

@@ -48,7 +48,6 @@ void Scene::update(float _dt)
     if (app_->viewport().hovered()) {
         camera_.process_input(_dt);
     }
-    camera_.update(_dt);
 
     // Update Scene Objects
     for (const auto& obj : objects_) {
@@ -64,6 +63,8 @@ void Scene::fixed_update(float _dt)
     if (settings.light_from_camera) {
         directional_light.direction = camera_.orientation() * Camera::FORWARD;
     }
+
+    camera_.fixed_update(_dt);
 
     // Update Scene Objects
     for (const auto& obj : objects_) {
