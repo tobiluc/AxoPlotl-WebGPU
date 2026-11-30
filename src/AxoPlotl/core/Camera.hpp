@@ -52,9 +52,7 @@ public:
 
     bool draw_settings_ui();
 
-    float orbit_distance() const {
-        return glm::length(orbit_target_ - eye_position_);
-    }
+    float orbit_distance() const {return glm::length(orbit_target_ - eye_position_);}
 
     float& near_plane() {return near_plane_;}
 
@@ -62,9 +60,9 @@ public:
 
     const Quat& orientation() const {return orientation_;}
 
-    void set_orientation(const Quat& _q) {
-        orientation_ = glm::normalize(_q);
-    }
+    void set_orientation(const Quat& _q) {orientation_ = glm::normalize(_q);}
+
+    void orient_up(const Vec3& _up = UP);
 
     NLOHMANN_DEFINE_TYPE_INTRUSIVE(Camera,
         sensitivity_, pan_speed_, near_plane_, far_plane_,

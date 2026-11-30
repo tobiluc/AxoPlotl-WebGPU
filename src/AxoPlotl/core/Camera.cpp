@@ -79,8 +79,7 @@ void Camera::process_input(float _dt)
         }
     }
 
-    eye_position_ = orbit_target_ +
-        orientation_ * (-FORWARD * orbit_distance);
+    eye_position_ = orbit_target_ + orientation_ * (-FORWARD * orbit_distance);
 }
 
 void Camera::update(float _dt)
@@ -133,6 +132,15 @@ bool Camera::draw_settings_ui()
 {
     bool changed = false;
 
+    if (ImGui::Button("Reset")) {
+        set_default();
+        changed = true;
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Orient UP")) {
+        orient_up(UP);
+    }
+
     changed |= ImGui::Checkbox("Orthographic", &use_ortho_);
 
     changed |= gui::InputSlider(
@@ -161,12 +169,13 @@ bool Camera::draw_settings_ui()
         changed = true;
     }
 
-    if (ImGui::Button("Reset")) {
-        set_default();
-        changed = true;
-    }
-
     return changed;
+}
+
+void Camera::orient_up(const Vec3& _up)
+{
+    Vec3 forward = glm::normalize(orbit_target_ - eye_position_);
+    orientation_ = glm::quatLookAtRH(forward, glm::normalize(_up));
 }
 
 }
