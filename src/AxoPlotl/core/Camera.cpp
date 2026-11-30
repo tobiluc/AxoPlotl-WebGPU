@@ -42,6 +42,8 @@ Mat4x4 Camera::get_projection_matrix(const ViewSize& _viewport_size) const {
 
 void Camera::process_input(float _dt)
 {
+    if (locked_) {return;}
+
     float orbit_distance = glm::length(orbit_target_ - eye_position_);
 
     // Zoom
@@ -132,14 +134,19 @@ bool Camera::draw_settings_ui()
 {
     bool changed = false;
 
-    if (ImGui::Button("Reset")) {
+    if (ImGui::Button(ICON_FA_ROTATE)) {
         set_default();
         changed = true;
     }
+    ImGui::SetItemTooltip("Reset");
     ImGui::SameLine();
-    if (ImGui::Button("Orient UP")) {
+    ImGui::Checkbox(ICON_FA_LOCK, &locked_);
+    ImGui::SetItemTooltip("Lock");
+    ImGui::SameLine();
+    if (ImGui::Button(ICON_FA_COMPASS)) {
         orient_up(UP);
     }
+    ImGui::SetItemTooltip("Orient to World Up");
 
     changed |= ImGui::Checkbox("Orthographic", &use_ortho_);
 

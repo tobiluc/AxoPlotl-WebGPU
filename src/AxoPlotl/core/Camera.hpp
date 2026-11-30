@@ -17,6 +17,8 @@ public:
     static constexpr Vec3 FORWARD = {0,0,-1};
 
 private:
+    bool locked_ = false;
+
     float sensitivity_ = 1.0f;
     float pan_speed_ = 160.0f;
 
