@@ -15,7 +15,7 @@ void add_entity_index_prop(VolMesh& _mesh, const std::string& _name = "AxoPlotl:
 {
     auto p = _mesh.create_persistent_property<int,EntityTag>(_name);
     if (!p) {return;}
-    for (const auto& h : _mesh.entities<EntityTag>()) {
+    for (const auto& h : mesh_entities<EntityTag>(_mesh)) {
         (*p)[h] = h.idx();
     }
 }

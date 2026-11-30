@@ -352,7 +352,7 @@ public:
             return dx*dx + dy*dy + dz*dz;
         };
 
-        auto show_prop_list = [&]<typename EntityTag>(const OVM::handle_for_tag_t<EntityTag> _handle) {
+        auto show_prop_list = [&]<typename EntityTag>(const OVM::HandleT<EntityTag> _handle) {
             if (!_handle.is_valid()) {return;}
             for (auto pp = _mesh.persistent_props_begin<EntityTag>();
                 pp != _mesh.persistent_props_end<EntityTag>(); ++pp)

@@ -103,7 +103,7 @@ std::vector<PropContainer> get_buffer_property_data(
     auto prop = _mesh.get_property<T,EntityTag>((_prop)->name()).value();
     std::vector<PropContainer> data;
     data.reserve(_mesh.n<EntityTag>());
-    for (auto h : _mesh.entities<EntityTag>()) {
+    for (auto h : mesh_entities<EntityTag>(_mesh)) {
         auto d = get_buffer_property_data(static_cast<T>(prop[h]));
         if (d.has_value()) {data.push_back(*d);
         } else {data.emplace_back(0);}
@@ -120,7 +120,7 @@ std::vector<glm::mat3x4> get_buffer_property_data_mat3x4(
     auto prop = _mesh.get_property<T,EntityTag>((_prop)->name()).value();
     std::vector<glm::mat3x4> data;
     data.reserve(_mesh.n<EntityTag>());
-    for (auto h : _mesh.entities<EntityTag>()) {
+    for (auto h : mesh_entities<EntityTag>(_mesh)) {
         const auto& m3x3 = prop[h];
         data.emplace_back();
         for (int c = 0; c < 3; ++c) {
@@ -142,7 +142,7 @@ std::vector<Vec4> get_buffer_property_data_vec4(
     auto prop = _mesh.get_property<T,EntityTag>((_prop)->name()).value();
     std::vector<Vec4> data;
     data.reserve(_mesh.n<EntityTag>());
-    for (auto h : _mesh.entities<EntityTag>()) {
+    for (auto h : mesh_entities<EntityTag>(_mesh)) {
         const auto& v = prop[h];
         data.emplace_back();
         for (int i = 0; i < vector_dim<T>; ++i) {
