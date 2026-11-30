@@ -10,5 +10,6 @@ int main()
       return 1;
     }
     AxoPlotl::AxoPlotl().run();
+    AxoPlotl::AxoPlotl().cleanup();
     return 0;
 }
