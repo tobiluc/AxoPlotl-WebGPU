@@ -360,7 +360,7 @@ void OpenVolumeMeshObject::draw_selected_ui()
             if (ImGui::Button(ICON_FA_FILE_EXPORT)) {
                 IGFD::FileDialogConfig config;
                 config.path = "/";
-                ImGuiFileDialog::Instance()->OpenDialog(
+                ImGuiFileDialog::Instance()->openDialog(
                     "SaveRegionDialogKey", "Choose File",
                     "files (*.json){.json}",
                     config);
@@ -370,7 +370,7 @@ void OpenVolumeMeshObject::draw_selected_ui()
             if (ImGui::Button(ICON_FA_FILE_IMPORT)) {
                 IGFD::FileDialogConfig config;
                 config.path = "/";
-                ImGuiFileDialog::Instance()->OpenDialog(
+                ImGuiFileDialog::Instance()->openDialog(
                     "LoadRegionDialogKey", "Choose File",
                     "files (*.json){.json}",
                     config);
@@ -483,21 +483,21 @@ void OpenVolumeMeshObject::draw_selected_ui()
         ImGui::EndTabBar();
     }
 
-    if (ImGuiFileDialog::Instance()->Display("LoadRegionDialogKey")) {
-        if (ImGuiFileDialog::Instance()->IsOk()) { // action if OK
-            std::filesystem::path filepath = ImGuiFileDialog::Instance()->GetFilePathName();
+    if (ImGuiFileDialog::Instance()->display("LoadRegionDialogKey")) {
+        if (ImGuiFileDialog::Instance()->isOk()) { // action if OK
+            std::filesystem::path filepath = ImGuiFileDialog::Instance()->getFilePathName();
             buffers_.mesh_bits.enable_buffer_write();
             buffers_.mesh_bits.c_bits().load_from_file(filepath, false);
             buffers_.mesh_bits.c_bits().write_data(device);
         }
-        ImGuiFileDialog::Instance()->Close();
+        ImGuiFileDialog::Instance()->close();
     }
-    if (ImGuiFileDialog::Instance()->Display("SaveRegionDialogKey")) {
-        if (ImGuiFileDialog::Instance()->IsOk()) { // action if OK
-            std::filesystem::path filepath = ImGuiFileDialog::Instance()->GetFilePathName();
+    if (ImGuiFileDialog::Instance()->display("SaveRegionDialogKey")) {
+        if (ImGuiFileDialog::Instance()->isOk()) { // action if OK
+            std::filesystem::path filepath = ImGuiFileDialog::Instance()->getFilePathName();
             buffers_.mesh_bits.c_bits().save_to_file(filepath);
         }
-        ImGuiFileDialog::Instance()->Close();
+        ImGuiFileDialog::Instance()->close();
     }
 }
 

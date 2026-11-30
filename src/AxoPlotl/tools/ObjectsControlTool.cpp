@@ -29,7 +29,7 @@ InspectorTool ObjectsControlTool()
         if (ImGui::MenuItem("Load Mesh")) {
                 IGFD::FileDialogConfig config;
                 config.path = "..";
-                ImGuiFileDialog::Instance()->OpenDialog(
+                ImGuiFileDialog::Instance()->openDialog(
                     "LoadMeshDialogKey", "Choose File",
                     "Mesh files (*.obj *.ovm *.ovmb *ply){.obj,.ovm,.ovmb,.ply}",
                     config);
@@ -46,12 +46,12 @@ InspectorTool ObjectsControlTool()
         ImGui::EndMenu(); //!Add Object
     }
     // Load Mesh File Dialog
-    if (ImGuiFileDialog::Instance()->Display("LoadMeshDialogKey")) {
-        if (ImGuiFileDialog::Instance()->IsOk()) { // action if OK
-            std::filesystem::path filepath = ImGuiFileDialog::Instance()->GetFilePathName();
+    if (ImGuiFileDialog::Instance()->display("LoadMeshDialogKey")) {
+        if (ImGuiFileDialog::Instance()->isOk()) { // action if OK
+            std::filesystem::path filepath = ImGuiFileDialog::Instance()->getFilePathName();
             _app->scene().add_mesh(filepath);
         }
-        ImGuiFileDialog::Instance()->Close();
+        ImGuiFileDialog::Instance()->close();
     }
 
     using ConstObj = const std::shared_ptr<ObjectBase>&;

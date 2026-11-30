@@ -555,7 +555,7 @@ void Application::draw_main_menu_bar_ui()
             if (ImGui::MenuItem("Load Scene", "Ctrl+O")) {
                 IGFD::FileDialogConfig config;
                 config.path = "..";
-                ImGuiFileDialog::Instance()->OpenDialog(
+                ImGuiFileDialog::Instance()->openDialog(
                     "LoadSceneDialogKey", "Choose File",
                     "(*.json){.json}",
                     config);
@@ -563,7 +563,7 @@ void Application::draw_main_menu_bar_ui()
             if (ImGui::MenuItem("Save Scene", "Ctrl+S")) {
                 IGFD::FileDialogConfig config;
                 config.path = "..";
-                ImGuiFileDialog::Instance()->OpenDialog(
+                ImGuiFileDialog::Instance()->openDialog(
                     "SaveSceneDialogKey", "Choose File",
                     "(*.json){.json}",
                     config);
@@ -599,21 +599,21 @@ void Application::draw_main_menu_bar_ui()
     }
 
     // Load Scene File Dialog
-    if (ImGuiFileDialog::Instance()->Display("LoadSceneDialogKey")) {
-        if (ImGuiFileDialog::Instance()->IsOk()) {
-            std::filesystem::path filepath = ImGuiFileDialog::Instance()->GetFilePathName();
+    if (ImGuiFileDialog::Instance()->display("LoadSceneDialogKey")) {
+        if (ImGuiFileDialog::Instance()->isOk()) {
+            std::filesystem::path filepath = ImGuiFileDialog::Instance()->getFilePathName();
             scene().load_from_file(filepath);
         }
-        ImGuiFileDialog::Instance()->Close();
+        ImGuiFileDialog::Instance()->close();
     }
 
     // Save Scene File Dialog
-    if (ImGuiFileDialog::Instance()->Display("SaveSceneDialogKey")) {
-        if (ImGuiFileDialog::Instance()->IsOk()) {
-            std::filesystem::path filepath = ImGuiFileDialog::Instance()->GetFilePathName();
+    if (ImGuiFileDialog::Instance()->display("SaveSceneDialogKey")) {
+        if (ImGuiFileDialog::Instance()->isOk()) {
+            std::filesystem::path filepath = ImGuiFileDialog::Instance()->getFilePathName();
             scene().save_to_file(filepath);
         }
-        ImGuiFileDialog::Instance()->Close();
+        ImGuiFileDialog::Instance()->close();
     }
 
     ImGui::End(); //!MenuBar

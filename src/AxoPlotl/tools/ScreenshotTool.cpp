@@ -50,21 +50,21 @@ InspectorTool ScreenshotTool()
     if (ImGui::Button("Save")) {
         IGFD::FileDialogConfig config;
         config.path = filepath;
-        ImGuiFileDialog::Instance()->OpenDialog(
+        ImGuiFileDialog::Instance()->openDialog(
             "SaveScreenshotDialogKey", "Choose File",
             "(*.png){.png}",
             config);
     }
 
-    if (ImGuiFileDialog::Instance()->Display("SaveScreenshotDialogKey")) {
-        if (ImGuiFileDialog::Instance()->IsOk()) {
-            filepath = ImGuiFileDialog::Instance()->GetFilePathName();
+    if (ImGuiFileDialog::Instance()->display("SaveScreenshotDialogKey")) {
+        if (ImGuiFileDialog::Instance()->isOk()) {
+            filepath = ImGuiFileDialog::Instance()->getFilePathName();
             _app->save_viewport_screenshot(
                     filepath,
                     size,
                     transparent_background);
         }
-        ImGuiFileDialog::Instance()->Close();
+        ImGuiFileDialog::Instance()->close();
     }
     };
     return tool;

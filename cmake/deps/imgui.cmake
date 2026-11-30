@@ -36,7 +36,7 @@ if (NOT TARGET imgui)
     set_source_files_properties(
         "${AXOPLOTL_EXTERNAL_DIR}/imgui/backends/imgui_impl_wgpu.cpp"
         PROPERTIES COMPILE_FLAGS "-x objective-c++"
-    )
+    ) 
 
 endif()
 
@@ -44,6 +44,7 @@ if (NOT TARGET ImGuiFileDialog)
     message(STATUS "Fetching ImGuiFileDialog")
     FetchContent_Declare(ImGuiFileDialog
         GIT_REPOSITORY https://github.com/aiekick/ImGuiFileDialog.git
+        GIT_TAG badc2befb4083cdc3db335d7c9f2408dc25aeb03
         SOURCE_DIR "${AXOPLOTL_EXTERNAL_DIR}/ImGuiFileDialog"
     )
     FetchContent_MakeAvailable(ImGuiFileDialog)
