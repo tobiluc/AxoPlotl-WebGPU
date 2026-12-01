@@ -43,9 +43,9 @@ InspectorTool DebugTool()
 
     if (ImGui::CollapsingHeader("Mouse"))
     {
-        ImGui::Text("Pos: %f, %f", Mouse::POSITION[0], Mouse::POSITION[1]);
-        ImGui::Text("dPos: %f, %f", Mouse::POSITION_DELTA[0], Mouse::POSITION_DELTA[1]);
-        ImGui::Text("dScroll: %f, %f", Mouse::SCROLL_DELTA[0], Mouse::SCROLL_DELTA[1]);
+        ImGui::Text("Pos: %f, %f", Mouse::position()[0], Mouse::position()[1]);
+        ImGui::Text("dPos: %f, %f", Mouse::position_delta()[0], Mouse::position_delta()[1]);
+        ImGui::Text("dScroll: %f, %f", Mouse::scroll()[0], Mouse::scroll()[1]);
     }
 
     if (ImGui::CollapsingHeader("Picking Texture"))

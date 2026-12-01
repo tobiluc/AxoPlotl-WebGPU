@@ -86,7 +86,7 @@ bool OpenVolumeMeshObject::on_mouse_just_pressed(const Picker::Pixel& _p, const 
     return true;
 }
 
-bool OpenVolumeMeshObject::on_mouse_pressed(const Picker::Pixel& _p, const Mouse::Button _button)
+bool OpenVolumeMeshObject::on_mouse_down(const Picker::Pixel& _p, const Mouse::Button _button)
 {
     return false;
 }

@@ -18,7 +18,7 @@ bool ObjectBase::on_mouse_just_pressed(const Picker::Pixel& _p, const Mouse::But
     return false;
 }   
 
-bool ObjectBase::on_mouse_pressed(const Picker::Pixel& _p, const Mouse::Button _button) {
+bool ObjectBase::on_mouse_down(const Picker::Pixel& _p, const Mouse::Button _button) {
     return false;
 } 
 

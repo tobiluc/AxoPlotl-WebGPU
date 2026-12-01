@@ -49,7 +49,7 @@ void Camera::process_input(float _dt)
     if (locked_) {return;}
 
     // Zoom
-    float scroll = Mouse::SCROLL_DELTA[1];
+    float scroll = Mouse::scroll()[1];
     if (scroll) {
         float zoom_factor = std::exp(-scroll * zoom_sensitivity_);
         t_orbit_distance_ = glm::clamp(
@@ -60,10 +60,10 @@ void Camera::process_input(float _dt)
     }
 
     // Pan
-    if (Mouse::LEFT_PRESSED)
+    if (Mouse::is_button_down(Mouse::Button::LEFT))
     {
-        float dx = Mouse::POSITION_DELTA[0] * pan_sensitivity_;
-        float dy = Mouse::POSITION_DELTA[1] * pan_sensitivity_;
+        float dx = Mouse::position_delta()[0] * pan_sensitivity_;
+        float dy = Mouse::position_delta()[1] * pan_sensitivity_;
 
         if (std::abs(dx) > 1e-6 || std::abs(dy) > 1e-6)
         {

@@ -45,7 +45,7 @@ public:
 
     bool on_mouse_just_pressed(const Picker::Pixel& _p, const Mouse::Button _button) override;
 
-    bool on_mouse_pressed(const Picker::Pixel& _p, const Mouse::Button _button) override;
+    bool on_mouse_down(const Picker::Pixel& _p, const Mouse::Button _button) override;
 
     void render(
         wgpu::RenderPassEncoder _render_pass,

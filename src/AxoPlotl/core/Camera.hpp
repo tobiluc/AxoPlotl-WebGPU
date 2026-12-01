@@ -22,7 +22,7 @@ private:
     float pan_sensitivity_ = 0.01f;
     float zoom_sensitivity_ = 0.01f;
     float pan_speed_ = 1.0f;
-    float smoothness_ = 0.1f;
+    float smoothness_ = 0.05f;
 
     float near_plane_ = 1.0f/64.0f;
     float far_plane_ = (1<<11);

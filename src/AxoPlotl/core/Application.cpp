@@ -358,13 +358,9 @@ void Application::frame_tick()
         //------------------
         // Click to Pick
         //------------------
-        const bool any_just_pressed = Mouse::RIGHT_JUST_PRESSED || Mouse::LEFT_JUST_PRESSED || Mouse::MIDDLE_JUST_PRESSED;
-        const bool any_pressed = Mouse::RIGHT_PRESSED || Mouse::LEFT_PRESSED || Mouse::MIDDLE_PRESSED;
-        std::optional<Mouse::Button> pressed_button = std::nullopt;
-        if (Mouse::RIGHT_JUST_PRESSED || Mouse::RIGHT_PRESSED) {pressed_button = Mouse::Button::RIGHT;}
-        else if (Mouse::LEFT_JUST_PRESSED || Mouse::LEFT_PRESSED) {pressed_button = Mouse::Button::LEFT;}
-        else if (Mouse::MIDDLE_JUST_PRESSED || Mouse::MIDDLE_PRESSED) {pressed_button = Mouse::Button::MIDDLE;}
-        if (pressed_button.has_value())
+        const auto just_pressed = Mouse::get_button_just_pressed();
+        const auto down = Mouse::get_button_down();
+        if (just_pressed.has_value() || down.has_value())
         {
             const auto pos = viewport().mouse_to_local();
 
@@ -378,8 +374,8 @@ void Application::frame_tick()
                 );
                 if (res.success && picker_.pixel().entity.object_id < UINT32_MAX) {
                     if (auto obj = scene().get_object(picker_.pixel().entity.object_id)) {
-                        if (any_just_pressed) {obj->on_mouse_just_pressed(res.pixel, pressed_button.value());}
-                        else if (any_pressed) {obj->on_mouse_pressed(res.pixel, pressed_button.value());}
+                        if (just_pressed.has_value()) {obj->on_mouse_just_pressed(res.pixel, just_pressed.value());}
+                        else if (down.has_value()) {obj->on_mouse_down(res.pixel, down.value());}
                     }
                 }
             }

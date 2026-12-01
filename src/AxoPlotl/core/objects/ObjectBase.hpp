@@ -40,7 +40,7 @@ public:
     
     virtual bool on_mouse_just_pressed(const Picker::Pixel& _p, const Mouse::Button _button);
 
-    virtual bool on_mouse_pressed(const Picker::Pixel& _p, const Mouse::Button _button);
+    virtual bool on_mouse_down(const Picker::Pixel& _p, const Mouse::Button _button);
 
     virtual void render(
         wgpu::RenderPassEncoder _render_pass,
