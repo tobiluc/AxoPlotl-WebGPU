@@ -1,5 +1,9 @@
 #pragma once
 
+#include "OpenVolumeMesh/IO/PropertyCodecs.hh"
+#include "OpenVolumeMesh/IO/ReadOptions.hh"
+#include "OpenVolumeMesh/IO/ovmb_write.hh"
+#include <OpenVolumeMesh/IO/ovmb_read.hh>
 #include <AxoPlotl/rendering/wgpu_commons.hpp>
 #include <AxoPlotl/rendering/redraw.hpp>
 #include <AxoPlotl/core/objects/ObjectBase.hpp>
@@ -61,7 +65,24 @@ public:
 
     std::shared_ptr<OpenVolumeMeshObject> add_mesh(const std::filesystem::path& _path);
 
-    std::shared_ptr<OpenVolumeMeshObject> add_mesh(VolMesh&& _mesh = VolMesh());
+    template<typename VecT, typename TopoKernelT>
+    std::shared_ptr<OpenVolumeMeshObject> add_mesh(const OVM::GeometryKernel<VecT, TopoKernelT>& _mesh
+        = OVM::GeometryKernel<VecT, TopoKernelT>()) {
+        std::stringstream ss;
+        auto codecs = OVM::IO::g_default_property_codecs;
+        auto write_res = OVM::IO::ovmb_write(ss, _mesh, OVM::IO::WriteOptions(), codecs);
+        if (write_res != OVM::IO::WriteResult::Ok) {
+            std::cerr << OVM::IO::to_string(write_res) << std::endl;
+            return nullptr;
+        }
+        VolMesh mesh;
+        auto read_res = OVM::IO::ovmb_read(ss, mesh, OpenVolumeMesh::IO::ReadOptions(), codecs);
+        if (read_res != OVM::IO::ReadResult::Ok) {
+            std::cerr << OVM::IO::to_string(read_res) << std::endl;
+            return nullptr;
+        }
+        return add_object<OpenVolumeMeshObject>(std::move(mesh));
+    }
 
     template<typename Object, typename ...Args>
     std::shared_ptr<Object> add_object(Args&&... _args)

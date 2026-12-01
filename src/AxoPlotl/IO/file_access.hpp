@@ -17,14 +17,14 @@ enum class MeshFormat {
 
 enum class ReadMeshStatus {
     OK = 0,
-    READ_ERROR = 1,
-    MESH_CONTAINS_NAN = 2
+    READ_ERROR = 1
 };
 
 struct ReadMeshResult
 {
     VolMesh mesh;
-    ReadMeshStatus status;
+    ReadMeshStatus status = ReadMeshStatus::READ_ERROR;
+    std::optional<std::string> error_msg = std::nullopt;
     MeshFormat format;
 };
 

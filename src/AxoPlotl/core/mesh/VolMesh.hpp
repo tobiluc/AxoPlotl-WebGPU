@@ -8,8 +8,7 @@ namespace OVM = OpenVolumeMesh;
 
 using OVMVec3 = OVM::Vec3f;
 
-using VolMesh = OVM::GeometryKernel<
-    OVMVec3, OpenVolumeMesh::TopologyKernel>;
+using VolMesh = OVM::GeometryKernel<OVMVec3, OpenVolumeMesh::TopologyKernel>;
 
 // TODO: in future, we want to use a built-in mesh.entities<EntityTag>
 template<typename EntityTag>

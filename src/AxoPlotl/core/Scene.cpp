@@ -29,15 +29,13 @@ void Scene::delete_objects()
     for (auto& obj : objects_) {obj->deleted() = true;}
 }
 
-std::shared_ptr<OpenVolumeMeshObject> Scene::add_mesh(VolMesh &&_mesh)
-{
-    return add_object<OpenVolumeMeshObject>(std::move(_mesh));
-}
-
 std::shared_ptr<OpenVolumeMeshObject> Scene::add_mesh(const std::filesystem::path& _path)
 {
     auto rr = io::read_mesh(_path);
     if (rr.status != io::ReadMeshStatus::OK) {
+        if (rr.error_msg.has_value()) {
+            std::cerr << *(rr.error_msg) << std::endl;
+        }
         return nullptr;
     }
     return add_object<OpenVolumeMeshObject>(std::move(rr.mesh), _path);

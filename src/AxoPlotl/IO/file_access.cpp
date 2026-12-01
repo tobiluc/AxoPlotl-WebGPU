@@ -25,6 +25,8 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
             rapidobj_to_openvolumemesh(robj, res.mesh);
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::OBJ;
+        } else {
+            res.error_msg = robj.error.line;
         }
         return res;
     }
@@ -40,7 +42,7 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::PLY;
         } catch (std::runtime_error& _err) {
-            std::cerr << _err.what() << std::endl;
+            res.error_msg = _err.what();
         }
         return res;
     }
@@ -51,10 +53,12 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
     if (_path.extension() == ".ovmb") {
         auto codecs = OVM::IO::g_default_property_codecs;
         OVM::IO::register_glm_codecs(codecs);
-        if (OVM::IO::ovmb_read(_path.c_str(), res.mesh, OVM::IO::ReadOptions(), codecs)
-            ==OVM::IO::ReadResult::Ok) {
+        auto ovmb_rr = OVM::IO::ovmb_read(_path.c_str(), res.mesh, OVM::IO::ReadOptions(), codecs);
+        if (ovmb_rr == OVM::IO::ReadResult::Ok) {
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::OVM;
+        } else {
+            res.error_msg = OVM::IO::to_string(ovmb_rr);
         }
         return res;
     } else if (_path.extension() == ".ovm") {
@@ -62,6 +66,8 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
         if (fm.readFile(_path, res.mesh)) {
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::OVM;
+        } else {
+            res.error_msg = "OVM Read Error";
         }
         return res;
     } else if (_path.extension() == ".vtk") {
@@ -69,6 +75,8 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
         if (fm.readFile(_path, res.mesh, true, true)) {
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::VTK;
+        } else {
+            res.error_msg = "VTK Read Error";
         }
         return res;
     }
@@ -91,6 +99,8 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
         openmesh_to_openvolumemesh(mesh, res.mesh);
         res.status = ReadMeshStatus::OK;
         res.format = MeshFormat::OM;
+    } else {
+        res.error_msg = "OM Read Error";
     }
     #endif //!AXOPLOTL_WITH_OPENMESH
 
