@@ -21,7 +21,8 @@ public:
     enum class State {
         UNINITIALIZED,
         INITIALIZED,
-        RENDER_TICK,
+        RENDER_SCENE_TICK,
+        DRAW_UI_TICK,
         UPDATE_TICK,
         FIXED_UPDATE_TICK,
         FINISHED_RUN_OK,

@@ -283,15 +283,11 @@ void Application::frame_tick()
     //------------------
     // Acquire Surface
     //------------------
-    state_ = State::RENDER_TICK;
     wgpu::SurfaceTexture surface_texture{};
-
     render_context_.surface.getCurrentTexture(&surface_texture);
-
     if (surface_texture.status != wgpu::SurfaceGetCurrentTextureStatus::SuccessOptimal)
     {
-        // No rendering this frame.
-        // Frame maintenance still runs through ScopeExit.
+        // No rendering this frame, Frame maintenance still runs through ScopeExit.
         return;
     }
 
@@ -310,6 +306,7 @@ void Application::frame_tick()
     //------------------
     // Build UI
     //------------------
+    state_ = State::DRAW_UI_TICK;
     draw_editor_ui();
 
     //------------------
@@ -351,6 +348,8 @@ void Application::frame_tick()
     //------------------
     if (viewport_.visible() && viewport_.valid())
     {
+        state_ = State::RENDER_SCENE_TICK;
+
         render_scene(
             encoder,
             viewport_
