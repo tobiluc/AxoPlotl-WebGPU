@@ -65,9 +65,14 @@ public:
 
     std::shared_ptr<OpenVolumeMeshObject> add_mesh(const std::filesystem::path& _path);
 
+    std::shared_ptr<OpenVolumeMeshObject> add_mesh(VolMesh&& _mesh) {
+        return add_object<OpenVolumeMeshObject>(std::move(_mesh));
+    }
+    
     template<typename VecT, typename TopoKernelT>
     std::shared_ptr<OpenVolumeMeshObject> add_mesh(const OVM::GeometryKernel<VecT, TopoKernelT>& _mesh
-        = OVM::GeometryKernel<VecT, TopoKernelT>()) {
+        = OVM::GeometryKernel<VecT, TopoKernelT>())
+    {
         std::stringstream ss;
         auto codecs = OVM::IO::g_default_property_codecs;
         auto write_res = OVM::IO::ovmb_write(ss, _mesh, OVM::IO::WriteOptions(), codecs);
@@ -76,7 +81,7 @@ public:
             return nullptr;
         }
         VolMesh mesh;
-        auto read_res = OVM::IO::ovmb_read(ss, mesh, OpenVolumeMesh::IO::ReadOptions(), codecs);
+        auto read_res = OVM::IO::ovmb_read(ss, mesh, OVM::IO::ReadOptions(), codecs);
         if (read_res != OVM::IO::ReadResult::Ok) {
             std::cerr << OVM::IO::to_string(read_res) << std::endl;
             return nullptr;

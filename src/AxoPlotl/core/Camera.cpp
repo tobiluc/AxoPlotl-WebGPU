@@ -106,7 +106,7 @@ void Camera::fixed_update(float _dt)
 
 void Camera::zoom_to_box(const Vec3 &min, const Vec3 &max, const float _padding)
 {
-    t_orbit_distance_ = 0.001f;
+    t_orbit_distance_ = near_plane_;
     t_orbit_center_ = (min + max) * 0.5f;
 
     float aspect_ratio = 1; // todo - use actual ratio
