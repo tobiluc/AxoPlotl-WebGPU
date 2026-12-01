@@ -18,7 +18,7 @@ public:
 
 private:
     struct Input {
-        enum class State {NONE, ZOOM, ORBIT, TRANSLATE} state;
+        enum class State {NONE, ZOOM, ORBIT, TRANSLATE} state = State::NONE;
         union Value {
             float zoom;
             std::array<float,2> orbit_delta;

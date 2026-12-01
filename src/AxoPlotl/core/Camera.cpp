@@ -39,7 +39,8 @@ void Camera::set_blender_controls()
 {
     input_callback_ = [&]() -> Input
     {
-        if (ImGui::IsKeyDown(ImGuiKey_LeftSuper) || ImGui::IsKeyDown(ImGuiKey_RightSuper)) {
+        if (ImGui::IsKeyDown(ImGuiKey_LeftSuper) || ImGui::IsKeyDown(ImGuiKey_RightSuper)
+    || ImGui::IsKeyDown(ImGuiKey_LeftCtrl) || ImGui::IsKeyDown(ImGuiKey_RightCtrl)) {
             const float zoom = Mouse::scroll()[1];
             if (std::abs(zoom)>1e-6) {
                 return Input{.state=Input::State::ZOOM, .value=Input::Value{.zoom=zoom}};
@@ -188,11 +189,11 @@ bool Camera::draw_settings_ui()
         changed = true;
     }
     ImGui::SetItemTooltip("Reset");
+
     ImGui::SameLine();
-
     ImGui::Checkbox(ICON_FA_LOCK, &locked_);
-
     ImGui::SetItemTooltip("Lock");
+
     ImGui::SameLine();
     if (ImGui::Button(ICON_FA_COMPASS)) {
         orient_up(UP);
