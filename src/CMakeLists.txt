@@ -70,12 +70,12 @@ add_library(AxoPlotlCore
 #==============================
 include(FetchContent)
 set(FETCHCONTENT_UPDATES_DISCONNECTED TRUE)
-set(AXOPLOTL_ROOT_DIR "${PROJECT_SOURCE_DIR}")
-set(AXOPLOTL_EXTERNAL_DIR "${PROJECT_SOURCE_DIR}/external")
+set(AXOPLOTL_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/..")
+set(AXOPLOTL_EXTERNAL_DIR "${AXOPLOTL_ROOT_DIR}/external")
 set(AXOPLOTL_EXTERNAL_BUILD_DIR "${PROJECT_BINARY_DIR}/external")
 
-include("${PROJECT_SOURCE_DIR}/cmake/dependencies.cmake")
-include("${PROJECT_SOURCE_DIR}/cmake/dependencies-optional.cmake")
+include("${AXOPLOTL_ROOT_DIR}/cmake/dependencies.cmake")
+include("${AXOPLOTL_ROOT_DIR}/cmake/dependencies-optional.cmake")
 
 #======================================================
 # Main Executable if you're using AxoPlotl standalone
@@ -106,7 +106,7 @@ endif()
 
 
 target_link_libraries(AxoPlotlApp PUBLIC
-    AxoPlotlCore   
+    AxoPlotlCore
 )
 
 target_include_directories(AxoPlotlCore PUBLIC
@@ -120,9 +120,9 @@ target_include_directories(AxoPlotlCore PUBLIC
 # loading certain assets.
 #==================================================
 target_compile_definitions(AxoPlotlCore PUBLIC
-AXOPLOTL_FONTS_DIR="${CMAKE_SOURCE_DIR}/assets/fonts/"
-AXOPLOTL_SHADERS_DIR="${CMAKE_SOURCE_DIR}/assets/shaders/"
-AXOPLOTL_IMAGES_DIR="${CMAKE_SOURCE_DIR}/assets/images/"
+AXOPLOTL_FONTS_DIR="${AXOPLOTL_ROOT_DIR}/assets/fonts/"
+AXOPLOTL_SHADERS_DIR="${AXOPLOTL_ROOT_DIR}/assets/shaders/"
+AXOPLOTL_IMAGES_DIR="${AXOPLOTL_ROOT_DIR}/assets/images/"
 )
 
 if (XCODE)
