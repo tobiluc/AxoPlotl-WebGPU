@@ -7,6 +7,57 @@
 namespace AxoPlotl::internal
 {
 
+Camera::Camera()
+{
+    set_default_controls();
+}
+
+void Camera::set_default_controls()
+{
+    input_callback_ = [&]() -> Input
+    {
+        const float dx = Mouse::position_delta()[0];
+        const float dy = Mouse::position_delta()[1];
+        if (std::abs(dx)>1e-6 || std::abs(dy)>1e-6) {
+            if (Mouse::is_button_down(Mouse::Button::LEFT)) {
+                if (ImGui::IsKeyDown(ImGuiKey_LeftShift) ||  ImGui::IsKeyDown(ImGuiKey_RightShift)) {
+                    return Input{.state=Input::State::TRANSLATE, .value=Input::Value{.translate_delta={dx,dy}}};
+                } else {
+                    return Input{.state=Input::State::ORBIT, .value=Input::Value{.orbit_delta={dx,dy}}};
+                }
+            }
+        }
+        const float zoom = Mouse::scroll()[1];
+        if (std::abs(zoom)>1e-6) {
+            return Input{.state=Input::State::ZOOM, .value=Input::Value{.zoom=zoom}};
+        }
+        return Input{.state=Input::State::NONE};
+    };
+}
+
+void Camera::set_blender_controls()
+{
+    input_callback_ = [&]() -> Input
+    {
+        if (ImGui::IsKeyDown(ImGuiKey_LeftSuper) || ImGui::IsKeyDown(ImGuiKey_RightSuper)) {
+            const float zoom = Mouse::scroll()[1];
+            if (std::abs(zoom)>1e-6) {
+                return Input{.state=Input::State::ZOOM, .value=Input::Value{.zoom=zoom}};
+            }
+        }
+        const float dx =  Mouse::scroll()[0];
+        const float dy = -Mouse::scroll()[1];
+        if (std::abs(dx)>1e-6 || std::abs(dy)>1e-6) {
+            if (ImGui::IsKeyDown(ImGuiKey_LeftShift) || ImGui::IsKeyDown(ImGuiKey_RightShift)) {
+                return Input{.state=Input::State::TRANSLATE, .value=Input::Value{.translate_delta={dx,dy}}};
+            } else {
+                return Input{.state=Input::State::ORBIT, .value=Input::Value{.orbit_delta={dx,dy}}};
+            }
+        }
+        return Input{.state=Input::State::NONE};
+    };
+}
+
 Vec3 Camera::eye_position() const
 {
     return orbit_center_ + orientation_ * (-FORWARD * orbit_distance_);
@@ -48,42 +99,31 @@ void Camera::process_input(float _dt)
 {
     if (locked_) {return;}
 
-    // Zoom
-    float scroll = Mouse::scroll()[1];
-    if (scroll) {
-        float zoom_factor = std::exp(-scroll * zoom_sensitivity_);
+    const auto input = input_callback_();
+
+    if (input.state == Input::State::ORBIT)
+    {
+        // Orbit
+        Quat rot_pitch = glm::angleAxis(input.value.orbit_delta[1]*orbit_sensitivity_, RIGHT);
+        Quat rot_yaw = glm::angleAxis(-input.value.orbit_delta[0]*orbit_sensitivity_, UP);
+        t_orientation_ = glm::normalize(t_orientation_ * rot_yaw * rot_pitch);
+    }
+    else if (input.state == Input::State::ZOOM)
+    {
+        // Zoom
+        float zoom_factor = std::exp(-input.value.zoom * zoom_sensitivity_);
         t_orbit_distance_ = glm::clamp(
             t_orbit_distance_ * zoom_factor,
             near_plane_,
             far_plane_
         );
     }
-
-    // Pan
-    if (Mouse::is_button_down(Mouse::Button::LEFT))
+    else if (input.state == Input::State::TRANSLATE)
     {
-        float dx = Mouse::position_delta()[0] * pan_sensitivity_;
-        float dy = Mouse::position_delta()[1] * pan_sensitivity_;
-
-        if (std::abs(dx) > 1e-6 || std::abs(dy) > 1e-6)
-        {
-            const bool shift_down = ImGui::IsKeyDown(ImGuiKey_LeftShift) ||
-                                    ImGui::IsKeyDown(ImGuiKey_RightShift);
-
-            if (shift_down) {
-                // Shift Move orbit target
-                float pan_speed = pan_speed_ * t_orbit_distance_ * std::tan(fov_ * 0.5f);
-
-                t_orbit_center_ -= (t_orientation_ * RIGHT) * dx * pan_speed;
-                t_orbit_center_ += (t_orientation_ * UP) * dy * pan_speed;
-            }
-            else {
-                // Orbit
-                Quat rot_pitch = glm::angleAxis(dy, RIGHT);
-                Quat rot_yaw = glm::angleAxis(-dx, UP);
-                t_orientation_ = glm::normalize(t_orientation_ * rot_yaw * rot_pitch);
-            }
-        }
+        // Translate
+        float pan_speed = pan_speed_ * t_orbit_distance_ * std::tan(fov_ * 0.5f);
+        t_orbit_center_ -= (t_orientation_ * RIGHT) * input.value.orbit_delta[0] * pan_speed;
+        t_orbit_center_ += (t_orientation_ * UP) * input.value.orbit_delta[1] * pan_speed;
     }
 }
 
@@ -149,7 +189,9 @@ bool Camera::draw_settings_ui()
     }
     ImGui::SetItemTooltip("Reset");
     ImGui::SameLine();
+
     ImGui::Checkbox(ICON_FA_LOCK, &locked_);
+
     ImGui::SetItemTooltip("Lock");
     ImGui::SameLine();
     if (ImGui::Button(ICON_FA_COMPASS)) {
@@ -164,16 +206,16 @@ bool Camera::draw_settings_ui()
         gui::InputSliderOptions{.step=0.1f, .min=0.01f, .max=2.0f});
 
     changed |= gui::InputSlider(
-        "Pan Sensitivity", &pan_sensitivity_,
-        gui::InputSliderOptions{.step=0.01f, .min=0.01f, .max=0.2f});
+        "Orbit Sensitivity", &orbit_sensitivity_,
+        gui::InputSliderOptions{.step=0.001f, .min=0.01f, .max=0.2f});
     
     changed |= gui::InputSlider(
         "Zoom Sensitivity", &zoom_sensitivity_,
-        gui::InputSliderOptions{.step=0.01f, .min=0.01f, .max=0.2f});
+        gui::InputSliderOptions{.step=0.001f, .min=0.01f, .max=0.2f});
 
     changed |= gui::InputSlider(
         "Pan Speed", &pan_speed_,
-        gui::InputSliderOptions{.step=0.1f, .min=0.5f, .max=1.0f});
+        gui::InputSliderOptions{.step=0.001f, .min=0.01f, .max=0.2f});
 
     changed |= gui::InputSlider3(
         "Orbit Center", &t_orbit_center_[0]);

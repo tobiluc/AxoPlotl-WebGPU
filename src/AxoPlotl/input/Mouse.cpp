@@ -1,6 +1,7 @@
 #include "Mouse.hpp"
 #include <AxoPlotl/rendering/redraw.hpp>
 #include <imgui.h>
+#include <iostream>
 
 namespace AxoPlotl::internal
 {
@@ -43,19 +44,61 @@ std::optional<Mouse::State> Mouse::get_state_of_button(Button _button)
     return std::nullopt;
 }
 
+void Mouse::update_position(float x, float y)
+{
+    trigger_scene_redraw();
+    position_delta_[0] = x - position_[0];
+    position_delta_[1] = position_[1] - y;
+    position_[0] = x;
+    position_[1] = y;
+}
+
+void Mouse::press(Button btn)
+{
+    const bool was_down = button(btn, State::DOWN);
+    button(btn, State::JUST_PRESSED) = !was_down;
+    button(btn, State::DOWN) = true;
+    button(btn, State::JUST_RELEASED) = false;
+}
+
+void Mouse::release(Button btn)
+{
+    const bool was_down = button(btn, State::DOWN);
+    button(btn, State::JUST_PRESSED) = false;
+    button(btn, State::DOWN) = false;
+    button(btn, State::JUST_RELEASED) = was_down;
+}
+
 void Mouse::update(GLFWwindow* window)
 {
-    button(Button::LEFT,State::JUST_PRESSED) = !button(Button::LEFT,State::DOWN) && (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS);
-    button(Button::LEFT,State::DOWN) = (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS);
-    button(Button::LEFT,State::JUST_RELEASED) = (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_RELEASE);
-    
-    button(Button::RIGHT,State::JUST_PRESSED) = !button(Button::RIGHT,State::DOWN) && (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS);
-    button(Button::RIGHT,State::DOWN) = (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS);
-    button(Button::RIGHT,State::JUST_RELEASED) = (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_RELEASE);
+    std::array<int,num_buttons_> s = {
+        glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT),
+        glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT),
+        glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE)
+    };
+    if (s[0] == GLFW_PRESS) {press(Button::LEFT);}
+    else {release(Button::LEFT);}
+    if (s[1] == GLFW_PRESS) {press(Button::RIGHT);}
+    else {release(Button::RIGHT);}
+    if (s[2] == GLFW_PRESS) {press(Button::MIDDLE);}
+    else {release(Button::MIDDLE);}
+}
 
-    button(Button::MIDDLE,State::JUST_PRESSED) = !button(Button::MIDDLE,State::DOWN) && (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE) == GLFW_PRESS);
-    button(Button::MIDDLE,State::DOWN) = (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE) == GLFW_PRESS);
-    button(Button::MIDDLE,State::JUST_RELEASED) = (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE) == GLFW_RELEASE);
+void Mouse::touch_begin(float x, float y)
+{
+    update_position(x, y);
+    press(Button::LEFT);
+}
+
+void Mouse::touch_move(float x, float y)
+{
+    update_position(x, y);
+}
+
+void Mouse::touch_end(float x, float y)
+{
+    update_position(x, y);
+    release(Button::LEFT);
 }
 
 void Mouse::reduce_deltas()
@@ -77,8 +120,6 @@ void mouse_callback(GLFWwindow* window, double mouse_x, double mouse_y)
     position_delta_[1] = (float)(position_[1] - mouse_y); // reversed since y-coordinates range from bottom to top
     position_[0] = (float)mouse_x;
     position_[1] = (float)mouse_y;
-
-    if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) return; // Rotate by dragging
 }
 
 void scroll_callback(GLFWwindow* window, double dx, double dy)

@@ -17,11 +17,21 @@ public:
     static constexpr Vec3 FORWARD = {0,0,-1};
 
 private:
+    struct Input {
+        enum class State {NONE, ZOOM, ORBIT, TRANSLATE} state;
+        union Value {
+            float zoom;
+            std::array<float,2> orbit_delta;
+            std::array<float,2> translate_delta;
+        } value;
+    };
+    std::function<Input()> input_callback_;
+
     bool locked_ = false;
 
-    float pan_sensitivity_ = 0.01f;
+    float orbit_sensitivity_ = 0.01f;
     float zoom_sensitivity_ = 0.01f;
-    float pan_speed_ = 1.0f;
+    float pan_speed_ = 0.01f;
     float smoothness_ = 0.05f;
 
     float near_plane_ = 1.0f/64.0f;
@@ -40,6 +50,11 @@ private:
     bool use_ortho_ = false;
 
 public:
+    Camera();
+
+    void set_default_controls();
+    void set_blender_controls();
+
     Mat4x4 get_view_matrix() const;
 
     Mat4x4 get_perspective_projection_matrix(const ViewSize& _viewport_size) const;
@@ -73,14 +88,13 @@ public:
     void orient_up(const Vec3& _up = UP);
 
     NLOHMANN_DEFINE_TYPE_INTRUSIVE(Camera,
-        pan_sensitivity_, zoom_sensitivity_,
+        orbit_sensitivity_, zoom_sensitivity_,
         pan_speed_, smoothness_,
         near_plane_, far_plane_,
         fov_,
         use_ortho_,
         orbit_center_, orbit_distance_,
-        orientation_,
-        locked_
+        orientation_
     );
 };
 

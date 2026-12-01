@@ -17,9 +17,18 @@ private:
     static bool& button(Button _button, State _state);
     static std::optional<Button> get_button_of_state(State _state);
     static std::optional<State> get_state_of_button(Button _button);
+
+    static void update_position(float x, float y);
+    static void press(Button _btn);
+    static void release(Button _btn);
+
 public:
     static void update(GLFWwindow* window);
     static void reduce_deltas();
+
+    static void touch_begin(float x, float y);
+    static void touch_move(float x, float y);
+    static void touch_end(float x, float y);
 
     static constexpr bool is_button_down(Button _btn) {return button(_btn, State::DOWN);}
     static constexpr bool is_button_just_pressed(Button _btn) {return button(_btn, State::JUST_PRESSED);}

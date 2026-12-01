@@ -104,6 +104,14 @@ if(APPLE)
     )
 endif()
 
+#========================
+# Touch Controls
+#========================
+if(APPLE)
+    enable_language(OBJCXX)
+    target_sources(AxoPlotlCore PRIVATE AxoPlotl/input/MacTouch.mm)
+    target_link_libraries(AxoPlotlCore PRIVATE "-framework Cocoa")
+endif()
 
 target_link_libraries(AxoPlotlApp PUBLIC
     AxoPlotlCore
