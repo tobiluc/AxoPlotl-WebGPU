@@ -30,21 +30,21 @@ public:
     MeshHalfFaceRenderer& face_renderer() {return face_renderer_;}
     MeshCellRenderer& cell_renderer() {return cell_renderer_;}
 
-    void init(uint32_t _object_id, const VolMeshBuffers& _data, const GpuContext& _gpu_context, const RenderContext& _render_context)
+    void init(uint32_t _object_id, const VolMeshBuffers& _data, const RenderContext& _render_context)
     {
-        const wgpu::Device& device = _gpu_context.device;
+        const wgpu::Device& device = _render_context.device;
         assert(_data.is_initialized());
 
-        vertex_renderer_.init(_object_id, _gpu_context, _render_context,
+        vertex_renderer_.init(_object_id, _render_context,
             _data.vertices_positions);
-        edge_renderer_.init(_object_id, _gpu_context, _render_context,
+        edge_renderer_.init(_object_id, _render_context,
             _data.vertices_positions,
             _data.halfedges_instances);
-        face_renderer_.init(_object_id, _gpu_context, _render_context,
+        face_renderer_.init(_object_id, _render_context,
             _data.vertices_positions,
             _data.halffaces_indices,
             _data.halffaces_normals);
-        cell_renderer_.init(_object_id, _gpu_context, _render_context,
+        cell_renderer_.init(_object_id, _render_context,
             _data.vertices_positions,
             _data.cells_indices,
             _data.cells_centers,

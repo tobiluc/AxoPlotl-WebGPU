@@ -11,10 +11,9 @@ void Scene::init()
     // Coordinate Axes Cross
 
     origin_position_buffer_ = create_and_write_bufferT<Vec4>(
-        app_->gpu_context().device, {Vec4(0,0,0,1)});
+        app_->render_context().device, {Vec4(0,0,0,1)});
 
     unit_frame_renderer_.init(UINT32_MAX,
-                        app_->gpu_context(),
                         app_->render_context(),
                         origin_position_buffer_);
     glm::mat3x4 m;

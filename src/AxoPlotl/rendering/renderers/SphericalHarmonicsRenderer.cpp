@@ -7,22 +7,21 @@ namespace AxoPlotl::internal
 PipelineState SHRenderer::pipeline_state_;
 
 void SHRenderer::init(
-    uint32_t _object_id,
-    const GpuContext &_gpu_context, const RenderContext &_render_context,
+    uint32_t _object_id, const RenderContext &_render_context,
     size_t _resolution)
 {
     resolution_ = _resolution;
-    pipeline_state_.set_device(_gpu_context.device);
+    pipeline_state_.set_device(_render_context.device);
     cleanup();
 
-    color_map_.create(_gpu_context.device);
+    color_map_.create(_render_context.device);
     color_map_.set_coolwarm();
 
     object_id_ = _object_id;
     create_buffers();
     create_bind_group_layout();
     create_bind_group();
-    create_pipeline(_gpu_context, _render_context);
+    create_pipeline(_render_context);
 
     update([](const Vec3& _pos) -> float32_t {
         return std::pow(_pos.x, 4) + std::pow(_pos.y, 4) + std::pow(_pos.z, 4);
@@ -189,13 +188,12 @@ void SHRenderer::create_bind_group()
     bind_group_ = pipeline_state_.device_.createBindGroup(bgDesc);
 }
 
-void SHRenderer::create_pipeline(const GpuContext& _gpu_context,
-                                 const RenderContext& _render_context)
+void SHRenderer::create_pipeline(const RenderContext& _render_context)
 {
     if (pipeline_state_.pipeline_) {return;}
 
     wgpu::ShaderModule shaderModule = create_mesh_shader_module_from_file(
-        _gpu_context.device,
+        _render_context.device,
         "spherical_harmonics_shader.wgsl",
         "SH Shader");
 
@@ -245,7 +243,7 @@ void SHRenderer::create_pipeline(const GpuContext& _gpu_context,
     wgpu::PipelineLayoutDescriptor layoutDesc{};
     layoutDesc.bindGroupLayoutCount = 1;
     layoutDesc.bindGroupLayouts = reinterpret_cast<WGPUBindGroupLayout*>(&pipeline_state_.bind_group_layout_);
-    wgpu::PipelineLayout pipelineLayout = _gpu_context.device.createPipelineLayout(layoutDesc);
+    wgpu::PipelineLayout pipelineLayout = _render_context.device.createPipelineLayout(layoutDesc);
 
     // Render pipeline
     wgpu::RenderPipelineDescriptor pipelineDesc{};
@@ -258,7 +256,7 @@ void SHRenderer::create_pipeline(const GpuContext& _gpu_context,
     pipelineDesc.multisample = multisample;
     pipelineDesc.label = wgpu::StringView("SH Triangle Pipeline");
 
-    pipeline_state_.pipeline_ = _gpu_context.device.createRenderPipeline(pipelineDesc);
+    pipeline_state_.pipeline_ = _render_context.device.createRenderPipeline(pipelineDesc);
 }
 
 void SHRenderer::update(const std::function<float32_t (const Vec3 &)> &_f)

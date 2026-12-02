@@ -5,16 +5,16 @@ namespace AxoPlotl::internal
 {
 PipelineState MeshHalfEdgeRenderer::pipeline_state_;
 
-void MeshHalfEdgeRenderer::init(uint32_t _object_id, const GpuContext &_gpu_context,
+void MeshHalfEdgeRenderer::init(uint32_t _object_id,
                                const RenderContext &_render_context,
                                const BufferData<Position>& _vertices_positions,
                                const BufferData<VolMeshBuffers::HalfEdgeInstance>& _halfedges_instances)
 {
-    pipeline_state_.set_device(_gpu_context.device);
+    pipeline_state_.set_device(_render_context.device);
     cleanup();
 
     object_id_ = _object_id;
-    property_color_map_.create(_gpu_context.device);
+    property_color_map_.create(_render_context.device);
     property_color_map_.set_coolwarm();
 
     n_halfedges_ = _halfedges_instances.data.size();
@@ -31,7 +31,7 @@ void MeshHalfEdgeRenderer::init(uint32_t _object_id, const GpuContext &_gpu_cont
     create_buffers();
     create_bind_group_layout();
     create_bind_group();
-    create_pipeline(_gpu_context, _render_context);
+    create_pipeline(_render_context);
 
     initialized_ = true;
 }
@@ -155,12 +155,12 @@ void MeshHalfEdgeRenderer::create_bind_group()
     bind_group_ = pipeline_state_.device_.createBindGroup(bgDesc);
 }
 
-void MeshHalfEdgeRenderer::create_pipeline(const GpuContext& _gpu_context, const RenderContext &_render_context)
+void MeshHalfEdgeRenderer::create_pipeline(const RenderContext &_render_context)
 {
     if (pipeline_state_.pipeline_ || n_halfedges_==0) {return;}
 
     wgpu::ShaderModule shaderModule = create_mesh_shader_module_from_file(
-        _gpu_context.device,
+        _render_context.device,
         "mesh_halfedge_shader.wgsl",
         "Mesh Edge Shader");
 
@@ -215,7 +215,7 @@ void MeshHalfEdgeRenderer::create_pipeline(const GpuContext& _gpu_context, const
     wgpu::PipelineLayoutDescriptor layoutDesc{};
     layoutDesc.bindGroupLayoutCount = 1;
     layoutDesc.bindGroupLayouts = reinterpret_cast<WGPUBindGroupLayout*>(&pipeline_state_.bind_group_layout_);
-    wgpu::PipelineLayout pipelineLayout = _gpu_context.device.createPipelineLayout(layoutDesc);
+    wgpu::PipelineLayout pipelineLayout = _render_context.device.createPipelineLayout(layoutDesc);
 
     // Render pipeline
     wgpu::RenderPipelineDescriptor pipelineDesc{};
@@ -232,7 +232,7 @@ void MeshHalfEdgeRenderer::create_pipeline(const GpuContext& _gpu_context, const
     pipelineDesc.multisample = multisample;
     pipelineDesc.label = wgpu::StringView("Mesh Edge Pipeline");
 
-    pipeline_state_.pipeline_ = _gpu_context.device.createRenderPipeline(pipelineDesc);
+    pipeline_state_.pipeline_ = _render_context.device.createRenderPipeline(pipelineDesc);
 }
 
 void MeshHalfEdgeRenderer::update_halfedge_property_data(const std::vector<PropContainer>& _data)

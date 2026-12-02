@@ -63,7 +63,6 @@ public:
     void cleanup() override;
 
     void init(uint32_t _object_id,
-              const GpuContext& _gpu_context,
               const RenderContext& _render_context,
               wgpu::Buffer _position_buffer);
 
@@ -98,8 +97,7 @@ private:
 
     void create_bind_group();
 
-    void create_pipeline(const GpuContext& _gpu_context,
-                         const RenderContext& _render_context);
+    void create_pipeline(const RenderContext& _render_context);
 
     wgpu::Buffer matrix_buffer_;
     wgpu::Buffer position_buffer_;

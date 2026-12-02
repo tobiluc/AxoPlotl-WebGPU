@@ -34,7 +34,7 @@ OpenVolumeMeshObject::OpenVolumeMeshObject(
 
 bool OpenVolumeMeshObject::on_mouse_just_pressed(const Picker::Pixel& _p, const Mouse::Button _button)
 {
-    const auto& device = scene()->app()->gpu_context().device;
+    const auto& device = scene()->app()->render_context().device;
     switch (pick_mode_)
     {
         case PickMode::PROP_VIS:
@@ -148,7 +148,7 @@ void OpenVolumeMeshObject::draw_info_ui()
 void OpenVolumeMeshObject::set_mesh_region_from_selected_prop()
 {
     if (!prop_vis_.has_prop_selected()) {return;}
-    const auto& device = scene()->app()->gpu_context().device;
+    const auto& device = scene()->app()->render_context().device;
     auto p = prop_vis_.selected_prop_info().value();
     switch (p.entity_type) {
     case OpenVolumeMesh::EntityType::Vertex:
@@ -248,8 +248,8 @@ void OpenVolumeMeshObject::set_mesh_region_from_selected_prop()
 
 void OpenVolumeMeshObject::draw_selected_ui()
 {
-    const auto& gpu_context = scene()->app()->gpu_context();
-    const auto& device = gpu_context.device;
+    const auto& render_context = scene()->app()->render_context();
+    const auto& device = render_context.device;
 
     if (ImGui::BeginTabBar("##xx"))
     {
@@ -416,7 +416,7 @@ void OpenVolumeMeshObject::draw_selected_ui()
                         if (frontier[ch]) {
                             for (OVM::CH ch2 : mesh().cell_cells(ch)) {
                                 if (!bits.read_bit(ch2.uidx())) {
-                                    bits.write_bit(gpu_context.device, ch2.uidx(), true);
+                                    bits.write_bit(render_context.device, ch2.uidx(), true);
                                     next_frontier[ch2] = true;
                                 }
                             }
@@ -426,7 +426,7 @@ void OpenVolumeMeshObject::draw_selected_ui()
                     --k;
                 }
                 bits.enable_buffer_write();
-                bits.write_data(gpu_context.device);
+                bits.write_data(render_context.device);
             } else if (minecraft_state_.mode == MinecraftState::Mode::SUB && ImGui::Button("Shrink k-Ring")) {
                 // Shrink Region
                 bits.disable_buffer_write();
@@ -449,12 +449,12 @@ void OpenVolumeMeshObject::draw_selected_ui()
                     }
                     // Apply removals
                     for (OVM::CH ch : to_remove) {
-                        bits.write_bit(gpu_context.device, ch.uidx(), false);
+                        bits.write_bit(render_context.device, ch.uidx(), false);
                     }
                     --k;
                 }
                 bits.enable_buffer_write();
-                bits.write_data(gpu_context.device);
+                bits.write_data(render_context.device);
             }
             ImGui::SameLine();
             if (ImGui::InputInt("k", &minecraft_state_.k_ring)) {
@@ -462,11 +462,11 @@ void OpenVolumeMeshObject::draw_selected_ui()
             }
             ImGui::Separator();
             if (ImGui::Button("Invert")) {
-                bits.invert_all_bits(gpu_context.device);
+                bits.invert_all_bits(render_context.device);
             }
             ImGui::SameLine();
             if (ImGui::Button("Reset")) {
-                bits.write_all_bits(gpu_context.device, true);
+                bits.write_all_bits(render_context.device, true);
             }
 
             ImGui::EndTabItem();
@@ -517,12 +517,11 @@ void OpenVolumeMeshObject::init()
 
 void  OpenVolumeMeshObject::on_mesh_update()
 {
-    const auto& gpu_context = scene()->app()->gpu_context();
     const auto& render_context = scene()->app()->render_context();
-    const wgpu::Device& device = gpu_context.device;
+    const wgpu::Device& device = render_context.device;
     if (!device) {return;}
     buffers_.create_buffers(device);
-    renderers_.init(id(), buffers_, gpu_context, render_context);
+    renderers_.init(id(), buffers_, render_context);
 }
 
 void OpenVolumeMeshObject::cleanup()
@@ -561,7 +560,7 @@ void OpenVolumeMeshObject::draw_viewport_ui()
     }
     const auto& picked_pixel = scene()->app()->picked_pixel();
     if (picked_pixel.entity.object_id == id() && ImGui::BeginPopup("PickObjectPopup")) {
-        const auto& device = scene()->app()->gpu_context().device;
+        const auto& device = scene()->app()->render_context().device;
 
         if (pick_mode_ == PickMode::PROP_VIS) {
             prop_vis_.draw_picked_properties_ui(mesh(), picked_pixel);
@@ -584,10 +583,9 @@ bool OpenVolumeMeshObject::visualize_property(
     std::optional<OVM::EntityType> _entity_type,
     std::optional<std::string> _type_name)
 {
-    const auto& gpu_context = scene_->app()->gpu_context();
     const auto& render_context = scene_->app()->render_context();
     return prop_vis_.visualize_property(
-        id(), mesh(), buffers_, gpu_context, render_context, renderers_,
+        id(), mesh(), buffers_, render_context, renderers_,
         _property_name, _entity_type, _type_name);
 }
 

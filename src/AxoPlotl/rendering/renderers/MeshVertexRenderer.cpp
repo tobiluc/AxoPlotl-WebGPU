@@ -8,15 +8,14 @@ PipelineState MeshVertexRenderer::pipeline_state_;
 
 void MeshVertexRenderer::init(
     uint32_t _object_id,
-    const GpuContext& _gpu_context,
     const RenderContext& _render_context,
     const BufferData<Position> &_vertices_positions)
 {
-    pipeline_state_.set_device(_gpu_context.device);
+    pipeline_state_.set_device(_render_context.device);
     cleanup();
 
     object_id_ = _object_id;
-    property_color_map_.create(_gpu_context.device);
+    property_color_map_.create(_render_context.device);
     property_color_map_.set_coolwarm();
 
     n_positions_ = _vertices_positions.data.size();
@@ -32,7 +31,7 @@ void MeshVertexRenderer::init(
     create_bind_group_layout();
     create_bind_group();
 
-    create_pipeline(_gpu_context, _render_context);
+    create_pipeline(_render_context);
     initialized_ = true;
 }
 
@@ -155,7 +154,7 @@ void MeshVertexRenderer::create_bind_group()
     bind_group_ = pipeline_state_.device_.createBindGroup(bgDesc);
 }
 
-void MeshVertexRenderer::create_pipeline(const GpuContext &_gpu_context, const RenderContext &_render_context)
+void MeshVertexRenderer::create_pipeline(const RenderContext &_render_context)
 {
     if (pipeline_state_.pipeline_ || n_positions_==0) {return;}
 
@@ -207,7 +206,7 @@ void MeshVertexRenderer::create_pipeline(const GpuContext &_gpu_context, const R
     pipelineDesc.multisample = multisample;
     pipelineDesc.label = wgpu::StringView("Vertex Point Pipeline");
 
-    pipeline_state_.pipeline_ = _gpu_context.device.createRenderPipeline(pipelineDesc);
+    pipeline_state_.pipeline_ = _render_context.device.createRenderPipeline(pipelineDesc);
 }
 
 void MeshVertexRenderer::update_property_data(const std::vector<PropContainer>& _data)

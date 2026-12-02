@@ -58,7 +58,6 @@ public:
     void cleanup() override;
 
     void init(uint32_t _object_id,
-              const GpuContext& _gpu_context,
               const RenderContext& _render_context,
               const BufferData<Position>& _vertices_positions,
               const BufferData<VolMeshBuffers::CellIndex>& _cells_triangle_indices,
@@ -93,13 +92,13 @@ private:
 
     void create_bind_group_layout();
 
-    void create_bind_group(const GpuContext& _gpu_context,
+    void create_bind_group(const RenderContext& _render_context,
         const BufferData<Position>& _vertices_positions,
         const BufferData<Position>& _cells_centers,
         const BufferData<VolMeshBuffers::Normal>& _halffaces_normals,
         const BitBufferData& _bit_buffer);
 
-    void create_triangle_pipeline(const GpuContext& _gpu_context, const RenderContext &_render_context);
+    void create_triangle_pipeline(const RenderContext &_render_context);
 
     wgpu::Buffer triangle_index_buffer_;
     wgpu::Buffer property_buffer_;

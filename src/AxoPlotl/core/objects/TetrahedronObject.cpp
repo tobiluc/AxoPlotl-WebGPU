@@ -48,7 +48,7 @@ void TetObject::draw_selected_ui()
     changed |= ImGui::InputFloat3("C", input_[2].data());
     changed |= ImGui::InputFloat3("D", input_[3].data());
     if (changed) {
-        scene()->app()->gpu_context().queue.writeBuffer(
+        scene()->app()->render_context().queue.writeBuffer(
             mesh_data_.vertices_positions.buffer,
             0,
             input_.data(),
@@ -59,14 +59,13 @@ void TetObject::draw_selected_ui()
 
 void TetObject::init()
 {
-    const wgpu::Device& device = scene()->app()->gpu_context().device;
+    const wgpu::Device& device = scene()->app()->render_context().device;
 
     mesh_data_.create_buffers(device,
         VolMeshBuffers::Flag::INIT_CELL_BUFFERS);
 
     renderer_.init(
-        id_, scene()->app()->gpu_context(),
-        scene()->app()->render_context(),
+        id_, scene()->app()->render_context(),
         mesh_data_.vertices_positions,
         mesh_data_.cells_indices,
         mesh_data_.cells_centers,

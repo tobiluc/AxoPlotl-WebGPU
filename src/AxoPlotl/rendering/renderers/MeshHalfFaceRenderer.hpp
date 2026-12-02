@@ -71,7 +71,6 @@ public:
     };
 
     void init(uint32_t _object_id,
-              const GpuContext& _gpu_context,
               const RenderContext& _render_context,
               const BufferData<Position>& _vertices_positions,
               const BufferData<VolMeshBuffers::HalfFaceIndex>& _halffaces_triangle_indices,
@@ -109,8 +108,7 @@ private:
 
     void create_bind_group();
 
-    void create_pipeline(const GpuContext& _gpu_context,
-                         const RenderContext& _render_context,
+    void create_pipeline(const RenderContext& _render_context,
                          const Options &_opt);
 
     wgpu::Buffer halfface_index_buffer_;

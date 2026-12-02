@@ -54,7 +54,6 @@ private:
 
     GLFWcursor* cursor_ = nullptr;
 
-    GpuContext gpu_context_;
     RenderContext render_context_;
 
     PickingTextureVis picking_renderer_;
@@ -128,7 +127,6 @@ public:
         };
     }
 
-    const GpuContext& gpu_context() const {return gpu_context_;}
     const RenderContext& render_context() const {return render_context_;}
 
     const Viewport& viewport() const {return viewport_;}

@@ -62,7 +62,6 @@ public:
         uint32_t _object_id,
         const VolMesh& _mesh,
         const VolMeshBuffers& _mesh_data,
-        const internal::GpuContext& _gpu_context,
         const internal::RenderContext& _render_context,
         VolMeshRendererCollection& _renderers,
         const std::string& _property_name,
@@ -87,14 +86,12 @@ public:
             if constexpr(is_vector<T>) {
                 if constexpr(vector_dim<T> == 3) {
                     _renderers.vector3_renderer().init(_object_id,
-                    _gpu_context,
                    _render_context,
                     _mesh_data.entity_center_buffer<EntityTag>());
                 }
             } else if constexpr(is_matrix<T>) {
                 if constexpr(has_rows_and_cols<T,3,3>) {
                     _renderers.matrix3x3_renderer().init(_object_id,
-                    _gpu_context,
                     _render_context,
                     _mesh_data.entity_center_buffer<EntityTag>());
                 }

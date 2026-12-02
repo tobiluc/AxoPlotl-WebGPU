@@ -7,11 +7,10 @@ namespace AxoPlotl::internal
 PipelineState Matrix3x3Renderer::pipeline_state_;
 
 void Matrix3x3Renderer::init(uint32_t _object_id,
-                             const GpuContext& _gpu_context,
                              const RenderContext& _render_context,
                            wgpu::Buffer _position_buffer)
 {
-    pipeline_state_.set_device(_gpu_context.device);
+    pipeline_state_.set_device(_render_context.device);
     cleanup();
 
     object_id_ = _object_id;
@@ -20,7 +19,7 @@ void Matrix3x3Renderer::init(uint32_t _object_id,
     create_buffers();
     create_bind_group_layout();
     create_bind_group();
-    create_pipeline(_gpu_context, _render_context);
+    create_pipeline(_render_context);
 
     initialized_ = true;
 }
@@ -125,12 +124,12 @@ void Matrix3x3Renderer::create_bind_group()
     bind_group_ = pipeline_state_.device_.createBindGroup(bgDesc);
 }
 
-void Matrix3x3Renderer::create_pipeline(const GpuContext& _gpu_context, const RenderContext &_render_context)
+void Matrix3x3Renderer::create_pipeline(const RenderContext &_render_context)
 {
     if (pipeline_state_.pipeline_ || n_positions_==0) {return;}
 
     wgpu::ShaderModule shaderModule = create_mesh_shader_module_from_file(
-        _gpu_context.device,
+        _render_context.device,
         "mat3x3_shader.wgsl",
         "Matrix3x3 Shader");
 
@@ -169,14 +168,14 @@ void Matrix3x3Renderer::create_pipeline(const GpuContext& _gpu_context, const Re
     wgpu::RenderPipelineDescriptor pipelineDesc{};
     wgpu::DepthStencilState depth = create_default_depth_state();
     pipelineDesc.depthStencil = &depth;
-    pipelineDesc.layout = _gpu_context.device.createPipelineLayout(layoutDesc);
+    pipelineDesc.layout = _render_context.device.createPipelineLayout(layoutDesc);
     pipelineDesc.vertex = vertexState;
     pipelineDesc.fragment = &fragmentState;
     pipelineDesc.primitive = primitive;
     pipelineDesc.multisample = multisample;
     pipelineDesc.label = wgpu::StringView("Matrix3x3 Pipeline");
 
-    pipeline_state_.pipeline_ = _gpu_context.device.createRenderPipeline(pipelineDesc);
+    pipeline_state_.pipeline_ = _render_context.device.createRenderPipeline(pipelineDesc);
 }
 
 void Matrix3x3Renderer::update_matrix_data(const std::vector<glm::mat3x4> &_data)

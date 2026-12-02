@@ -187,23 +187,15 @@ bool Application::init(Config _cfg)
     });
 
     //------------------
-    // GPU Context
-    //------------------
-    wgpu::Instance instance = wgpuCreateInstance(nullptr);
-    render_context_.surface = glfwGetWGPUSurface(instance, window_);
-    gpu_context_.init(instance, render_context_.surface);
-
-    //----------------
     // Render Context
-    //----------------
-    const auto fb_size = framebuffer_size();
-    render_context_.configure_surface(gpu_context_, fb_size.width, fb_size.height);
+    //------------------
+    render_context_.init(window_);
 
     //-------------------
     // Special Textures
     //-------------------
     wgpu::DepthStencilState depthStencilState = create_default_depth_state();
-    viewport_.resize(gpu_context_.device, render_context_.surface_format, framebuffer_size());
+    viewport_.resize(render_context_.device, render_context_.surface_format, framebuffer_size());
 
     //----------
     // Gui
@@ -222,8 +214,8 @@ bool Application::init(Config _cfg)
     //----------
     // Picker
     //----------
-    picker_.init(gpu_context_.device);
-    picking_renderer_.init(gpu_context_.device, ViewSize{.width=256, .height=256});
+    picker_.init(render_context_.device);
+    picking_renderer_.init(render_context_.device, ViewSize{.width=256, .height=256});
 
     //-----------
     // Cursors
@@ -272,7 +264,7 @@ void Application::frame_tick()
         }
 
         try {
-            wgpuPollEvents(gpu_context_.device, false);
+            wgpuPollEvents(render_context_.device, false);
         } catch (...) {
             std::cerr << "GPU polling failed\n";
         }
@@ -337,7 +329,7 @@ void Application::frame_tick()
     //------------------
     // Command Encoder
     //------------------
-    auto encoder = gpu_context_.device.createCommandEncoder();
+    auto encoder = render_context_.device.createCommandEncoder();
 
     auto encoder_cleanup = ScopeExit([&]() noexcept {
         save_release(encoder);
@@ -407,7 +399,7 @@ void Application::frame_tick()
         save_release(cmd_buffer);
     });
 
-    gpu_context_.queue.submit(
+    render_context_.queue.submit(
         1,
         &cmd_buffer
         );
@@ -458,9 +450,9 @@ void Application::on_window_resize(float width, float height)
     if (width <= 0|| height <= 0) {return;} // window minimized
 
     //const auto fb_size = framebuffer_size();
-    render_context_.configure_surface(gpu_context_, width, height);
+    render_context_.configure_surface(width, height);
 
-    wgpuPollEvents(gpu_context_.device, true);
+    wgpuPollEvents(render_context_.device, true);
 
     trigger_scene_redraw();
 }
@@ -484,7 +476,6 @@ void Application::cleanup()
 
     viewport_.cleanup();
     render_context_.cleanup();
-    gpu_context_.cleanup();
 
     if (window_) {
         glfwDestroyWindow(window_);
@@ -506,11 +497,11 @@ bool Application::init_imgui()
 
     // Setup Platform/Renderer backends
     ImGui_ImplGlfw_InitForOther(window_, true);
-    wgpu::SurfaceCapabilities surf_caps = render_context_.get_surface_capabilities(gpu_context_);
+    wgpu::SurfaceCapabilities surf_caps = render_context_.get_surface_capabilities();
 
     // new imgui init
     ImGui_ImplWGPU_InitInfo imgui_init_info{};
-    imgui_init_info.Device = gpu_context_.device;
+    imgui_init_info.Device = render_context_.device;
     imgui_init_info.NumFramesInFlight = 3;
     imgui_init_info.RenderTargetFormat = surf_caps.formats[0];
     //imgui_init_info.RenderTargetFormat = wgpu::TextureFormat::BGRA8Unorm;
@@ -534,7 +525,7 @@ bool Application::init_imgui()
 
 void Application::draw_viewport_ui()
 {
-    viewport_.draw_ui(gpu_context_.device, render_context_.surface_format);
+    viewport_.draw_ui(render_context_.device, render_context_.surface_format);
     scene().draw_viewport_ui();
     if (cursor_) {glfwSetCursor(window(), cursor_);}
 }
@@ -809,7 +800,7 @@ bool Application::save_viewport_screenshot(
     bool _transparent_background)
 {
     assert(render_context_.surface_format == viewport_.color_texture().getFormat());
-    wgpu::CommandEncoder encoder = gpu_context_.device.createCommandEncoder();
+    wgpu::CommandEncoder encoder = render_context_.device.createCommandEncoder();
     const auto prev_scene_size = viewport().size();
     const auto prev_pick_size = picking_renderer_.size();
     const auto prev_scene_settings = scene().settings;
@@ -819,7 +810,7 @@ bool Application::save_viewport_screenshot(
         picking_renderer_.resize(_size);
         picking_renderer_.mode() = PickingTextureVis::Mode::ObjectID;
     }
-    viewport_.resize(gpu_context_.device, render_context_.surface_format, _size);
+    viewport_.resize(render_context_.device, render_context_.surface_format, _size);
 
     // Render
     scene().settings.show_orbit_target_cross = false;
@@ -831,19 +822,19 @@ bool Application::save_viewport_screenshot(
     scene().settings = prev_scene_settings;
 
     wgpu::CommandBuffer cb = encoder.finish();
-    gpu_context_.queue.submit(1, &cb);
+    render_context_.queue.submit(1, &cb);
     save_release(cb, encoder);
 
     // Save Texture
     std::optional<wgpu::Texture> mask_texture = std::nullopt;
     if (_transparent_background) {mask_texture = picking_renderer_.texture();}
-    bool res = save_texture_to_file(_path, gpu_context_.device,
+    bool res = save_texture_to_file(_path, render_context_.device,
         viewport_.color_texture(), _size.width, _size.height,
         mask_texture
     );
 
     // Reset Size
-    viewport_.resize(gpu_context_.device, render_context_.surface_format, prev_scene_size);
+    viewport_.resize(render_context_.device, render_context_.surface_format, prev_scene_size);
     if (_transparent_background) {
         picking_renderer_.resize(prev_pick_size);
     }

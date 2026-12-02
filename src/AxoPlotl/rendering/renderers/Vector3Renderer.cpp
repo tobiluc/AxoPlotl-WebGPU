@@ -7,11 +7,10 @@ namespace AxoPlotl::internal
 PipelineState Vector3Renderer::pipeline_state_;
 
 void Vector3Renderer::init(uint32_t _object_id,
-                           const GpuContext& _gpu_context,
                            const RenderContext& _render_context,
                           wgpu::Buffer _position_buffer)
 {
-    pipeline_state_.set_device(_gpu_context.device);
+    pipeline_state_.set_device(_render_context.device);
     cleanup();
 
     object_id_ = _object_id;
@@ -20,7 +19,7 @@ void Vector3Renderer::init(uint32_t _object_id,
     create_buffers();
     create_bind_group_layout();
     create_bind_group();
-    create_pipeline(_gpu_context, _render_context);
+    create_pipeline(_render_context);
 
     initialized_ = true;
 }
@@ -126,12 +125,12 @@ void Vector3Renderer::create_bind_group()
     bind_group_ = pipeline_state_.device_.createBindGroup(bgDesc);
 }
 
-void Vector3Renderer::create_pipeline(const GpuContext& _gpu_context, const RenderContext &_render_context)
+void Vector3Renderer::create_pipeline(const RenderContext &_render_context)
 {
     if (pipeline_state_.pipeline_ || n_positions_==0) {return;}
 
     wgpu::ShaderModule shaderModule = create_mesh_shader_module_from_file(
-        _gpu_context.device,
+        _render_context.device,
         "vec3_shader.wgsl",
         "Vector Shader");
 
@@ -169,14 +168,14 @@ void Vector3Renderer::create_pipeline(const GpuContext& _gpu_context, const Rend
     wgpu::RenderPipelineDescriptor pipelineDesc{};
     wgpu::DepthStencilState depth = create_default_depth_state();
     pipelineDesc.depthStencil = &depth;
-    pipelineDesc.layout = _gpu_context.device.createPipelineLayout(layoutDesc);
+    pipelineDesc.layout = _render_context.device.createPipelineLayout(layoutDesc);
     pipelineDesc.vertex = vertexState;
     pipelineDesc.fragment = &fragmentState;
     pipelineDesc.primitive = primitive;
     pipelineDesc.multisample = multisample;
     pipelineDesc.label = wgpu::StringView("Vector Pipeline");
 
-    pipeline_state_.pipeline_ = _gpu_context.device.createRenderPipeline(pipelineDesc);
+    pipeline_state_.pipeline_ = _render_context.device.createRenderPipeline(pipelineDesc);
 }
 
 void Vector3Renderer::update_vector_data(const std::vector<Vec4> &_data)

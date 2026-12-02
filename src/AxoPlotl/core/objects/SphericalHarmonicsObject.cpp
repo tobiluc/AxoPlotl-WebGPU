@@ -153,7 +153,7 @@ void SHObject::draw_viewport_ui()
 
 void SHObject::init()
 {
-    renderer_.init(id_, scene_->app()->gpu_context(), scene()->app()->render_context(), render_resolution_);
+    renderer_.init(id_, scene()->app()->render_context(), render_resolution_);
 
     renderer_.update([&](const Vec3& _pos) -> float
     {

@@ -7,16 +7,17 @@ namespace AxoPlotl::internal
 wgpu::TextureFormat RenderContext::depth_format = wgpu::TextureFormat::Depth24Plus;
 wgpu::TextureFormat RenderContext::picking_format = wgpu::TextureFormat::RGBA32Uint;
 
-void GpuContext::init(wgpu::Instance _instance,
-                      const wgpu::Surface& _surface)
+void RenderContext::init(GLFWwindow* _window)
 {
-    //------------------
-    // Instance
-    //------------------
-    this->instance = _instance;
+    //----------------------------
+    // Instance, Surface, Adapter
+    //----------------------------
+    instance = wgpuCreateInstance(nullptr);
+    surface = glfwGetWGPUSurface(instance, _window);
+
     wgpu::RequestAdapterOptions adapterOpts = {};
-    adapterOpts.compatibleSurface = _surface;
-    adapter = _instance.requestAdapter(adapterOpts);
+    adapterOpts.compatibleSurface = surface;
+    adapter = instance.requestAdapter(adapterOpts);
 
     //------------------
     // Device
@@ -59,14 +60,16 @@ void GpuContext::init(wgpu::Instance _instance,
 
     device = adapter.requestDevice(deviceDesc);
     queue = device.getQueue();
+
+    //------------------
+    // Configure Surface
+    //------------------
+    int fbWidth, fbHeight;
+    glfwGetFramebufferSize(_window, &fbWidth, &fbHeight);
+    configure_surface(fbWidth, fbHeight);
 }
 
-void GpuContext::cleanup() {
-    auto queue = device.getQueue();
-    save_release(queue, adapter, device);
-}
-
-void GpuContext::print_report()
+void RenderContext::print_report()
 {
     WGPUGlobalReport report;
     wgpuGenerateReport(instance, &report);
@@ -84,18 +87,20 @@ void GpuContext::print_report()
     // std::cout << "TextureViews NumAllocated: " << report.hub.textureViews.numAllocated << std::endl;
 }
 
-wgpu::SurfaceCapabilities RenderContext::get_surface_capabilities(const GpuContext& _gpu_context) const {
+wgpu::SurfaceCapabilities RenderContext::get_surface_capabilities() const {
     wgpu::SurfaceCapabilities surf_caps{};
-    surface.getCapabilities(_gpu_context.adapter, &surf_caps);
+    surface.getCapabilities(adapter, &surf_caps);
     return surf_caps;
 }
 
 void RenderContext::cleanup() {
+    auto queue = device.getQueue();
+    save_release(queue, adapter, device);
     save_unconfigure_release(surface);
     surface_format = wgpu::TextureFormat::Undefined;
 }
 
-void RenderContext::configure_surface(const GpuContext& _gpu_context, const int _width, const int _height)
+void RenderContext::configure_surface(const int _width, const int _height)
 {
     if (_width <= 0 || _height <= 0) {return;}
 
@@ -106,7 +111,7 @@ void RenderContext::configure_surface(const GpuContext& _gpu_context, const int 
     config.width = static_cast<uint32_t>(_width);
     config.height = static_cast<uint32_t>(_height);
     config.usage = wgpu::TextureUsage::RenderAttachment;
-    auto capabilities = get_surface_capabilities(_gpu_context);
+    auto capabilities = get_surface_capabilities();
     config.format = capabilities.formats[0];
     for (size_t i = 0; i < capabilities.formatCount; ++i) {
         auto format = capabilities.formats[i];
@@ -123,7 +128,7 @@ void RenderContext::configure_surface(const GpuContext& _gpu_context, const int 
     // And we do not need any particular view format:
     config.viewFormatCount = 0;
     config.viewFormats = nullptr;
-    config.device = _gpu_context.device;
+    config.device = device;
     config.presentMode = wgpu::PresentMode::Fifo;
     config.alphaMode = capabilities.alphaModes[0];
 

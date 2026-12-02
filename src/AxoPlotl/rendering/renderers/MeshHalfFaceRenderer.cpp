@@ -7,19 +7,18 @@ PipelineState MeshHalfFaceRenderer::pipeline_state_;
 
 void MeshHalfFaceRenderer::init(
     uint32_t _object_id,
-    const GpuContext& _gpu_context,
     const RenderContext& _render_context,
     const BufferData<Position>& _vertices_positions,
     const BufferData<VolMeshBuffers::HalfFaceIndex>& _halffaces_triangle_indices,
     const BufferData<VolMeshBuffers::Normal> &_halffaces_normals,
     const Options &_opt)
 {
-    pipeline_state_.set_device(_gpu_context.device);
+    pipeline_state_.set_device(_render_context.device);
     cleanup();
 
     object_id_ = _object_id;
 
-    property_color_map_.create(_gpu_context.device);
+    property_color_map_.create(_render_context.device);
     property_color_map_.set_coolwarm();
 
     n_halffaces_ = _halffaces_normals.data.size();
@@ -38,7 +37,7 @@ void MeshHalfFaceRenderer::init(
     create_buffers();
     create_bind_group_layout();
     create_bind_group();
-    create_pipeline(_gpu_context, _render_context, _opt);
+    create_pipeline(_render_context, _opt);
 
     initialized_ = true;
 }
@@ -175,14 +174,13 @@ void MeshHalfFaceRenderer::create_bind_group()
 }
 
 void MeshHalfFaceRenderer::create_pipeline(
-    const GpuContext& _gpu_context,
     const RenderContext &_render_context,
     const Options& _opt)
 {
     if (pipeline_state_.pipeline_ || n_halffaces_==0) {return;}
 
     wgpu::ShaderModule shaderModule = create_mesh_shader_module_from_file(
-        _gpu_context.device,
+        _render_context.device,
         "mesh_halfface_shader.wgsl",
         "Face Shader");
 
@@ -232,7 +230,7 @@ void MeshHalfFaceRenderer::create_pipeline(
     wgpu::PipelineLayoutDescriptor layoutDesc{};
     layoutDesc.bindGroupLayoutCount = 1;
     layoutDesc.bindGroupLayouts = reinterpret_cast<WGPUBindGroupLayout*>(&pipeline_state_.bind_group_layout_);
-    wgpu::PipelineLayout pipelineLayout = _gpu_context.device.createPipelineLayout(layoutDesc);
+    wgpu::PipelineLayout pipelineLayout = _render_context.device.createPipelineLayout(layoutDesc);
 
     // Render pipeline
     wgpu::RenderPipelineDescriptor pipelineDesc{};
@@ -248,7 +246,7 @@ void MeshHalfFaceRenderer::create_pipeline(
     pipelineDesc.multisample = multisample;
     pipelineDesc.label = wgpu::StringView("Face Triangle Pipeline");
 
-    pipeline_state_.pipeline_ = _gpu_context.device.createRenderPipeline(pipelineDesc);
+    pipeline_state_.pipeline_ = _render_context.device.createRenderPipeline(pipelineDesc);
 }
 
 void MeshHalfFaceRenderer::update_halfface_property_data(const std::vector<PropContainer>& _data)

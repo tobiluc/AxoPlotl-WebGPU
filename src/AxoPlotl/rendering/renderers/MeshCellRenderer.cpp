@@ -8,7 +8,6 @@ PipelineState MeshCellRenderer::triangle_pipeline_state_;
 
 
 void MeshCellRenderer::init(uint32_t _object_id,
-                               const GpuContext& _gpu_context,
                                const RenderContext &_render_context,
                                const BufferData<Position>& _vertices_positions,
                                const BufferData<VolMeshBuffers::CellIndex>& _cells_triangle_indices,
@@ -16,12 +15,12 @@ void MeshCellRenderer::init(uint32_t _object_id,
                                const BufferData<VolMeshBuffers::Normal>& _halffaces_normals,
                             const BitBufferData& _cells_bits)
 {
-    triangle_pipeline_state_.set_device(_gpu_context.device);
+    triangle_pipeline_state_.set_device(_render_context.device);
     cleanup();
 
     object_id_ = _object_id;
 
-    property_color_map_.create(_gpu_context.device);
+    property_color_map_.create(_render_context.device);
     property_color_map_.set_coolwarm();
 
     n_cells_ = _cells_centers.data.size();
@@ -34,10 +33,10 @@ void MeshCellRenderer::init(uint32_t _object_id,
 
     triangle_index_buffer_ = _cells_triangle_indices.buffer;
 
-    create_buffers(_gpu_context.device);
+    create_buffers(_render_context.device);
     create_bind_group_layout();
-    create_bind_group(_gpu_context, _vertices_positions, _cells_centers, _halffaces_normals, _cells_bits);
-    create_triangle_pipeline(_gpu_context, _render_context);
+    create_bind_group(_render_context, _vertices_positions, _cells_centers, _halffaces_normals, _cells_bits);
+    create_triangle_pipeline(_render_context);
 
     initialized_ = true;
 }
@@ -141,7 +140,7 @@ void MeshCellRenderer::create_bind_group_layout()
     triangle_pipeline_state_.bind_group_layout_ = triangle_pipeline_state_.device_.createBindGroupLayout(layoutDesc);
 }
 
-void MeshCellRenderer::create_bind_group(const GpuContext &_gpu_context,
+void MeshCellRenderer::create_bind_group(const RenderContext &_render_context,
     const BufferData<Position>& _vertices_positions,
         const BufferData<Position>& _cells_centers,
         const BufferData<VolMeshBuffers::Normal>& _halffaces_normals,
@@ -198,17 +197,16 @@ void MeshCellRenderer::create_bind_group(const GpuContext &_gpu_context,
     bgDesc.entryCount = 8;
     bgDesc.entries = groupEntries;
 
-    bind_group_ = _gpu_context.device.createBindGroup(bgDesc);
+    bind_group_ = _render_context.device.createBindGroup(bgDesc);
 }
 
 void MeshCellRenderer::create_triangle_pipeline(
-    const GpuContext &_gpu_context,
     const RenderContext& _render_context)
 {
     if (triangle_pipeline_state_.pipeline_ || n_cells_==0) {return;}
 
     wgpu::ShaderModule shaderModule = create_mesh_shader_module_from_file(
-        _gpu_context.device,
+        _render_context.device,
         "mesh_cell_shader.wgsl",
         "Cell Shader");
 
@@ -263,7 +261,7 @@ void MeshCellRenderer::create_triangle_pipeline(
     wgpu::PipelineLayoutDescriptor layoutDesc{};
     layoutDesc.bindGroupLayoutCount = 1;
     layoutDesc.bindGroupLayouts = reinterpret_cast<WGPUBindGroupLayout*>(&triangle_pipeline_state_.bind_group_layout_);
-    wgpu::PipelineLayout pipelineLayout = _gpu_context.device.createPipelineLayout(layoutDesc);
+    wgpu::PipelineLayout pipelineLayout = _render_context.device.createPipelineLayout(layoutDesc);
 
     // Render pipeline
     wgpu::RenderPipelineDescriptor pipelineDesc{};
@@ -276,7 +274,7 @@ void MeshCellRenderer::create_triangle_pipeline(
     pipelineDesc.multisample = multisample;
     pipelineDesc.label = wgpu::StringView("Cell Triangle Pipeline");
 
-    triangle_pipeline_state_.pipeline_ = _gpu_context.device.createRenderPipeline(pipelineDesc);
+    triangle_pipeline_state_.pipeline_ = _render_context.device.createRenderPipeline(pipelineDesc);
 }
 
 void MeshCellRenderer::update_property_data(const std::vector<PropContainer>& _data)
