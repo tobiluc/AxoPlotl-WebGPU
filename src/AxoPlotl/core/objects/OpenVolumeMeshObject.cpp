@@ -40,13 +40,7 @@ bool OpenVolumeMeshObject::on_mouse_just_pressed(const Picker::Pixel& _p, const 
         case PickMode::PROP_VIS:
         {
             if (_button == Mouse::Button::RIGHT) {
-                if (_p.entity.object_id == id() && _p.entity == picked_pixel_.entity) {
-                    // unslecet already selected
-                    picked_pixel_ = Picker::Pixel{};
-                } else {
-                    request_pick_popup_ = true;
-                    picked_pixel_ = _p;
-                }
+                request_pick_popup_ = true;
             }
             break;
         }
@@ -552,7 +546,7 @@ void OpenVolumeMeshObject::render(
     const auto& mvp_mat = _proj * modelview;
 
     renderers_.set_directional_light(scene()->directional_light);
-    renderers_.render(_render_pass, mvp, _view_size, picked_pixel_.entity);
+    renderers_.render(_render_pass, mvp, _view_size, scene()->app()->picked_pixel().entity);
 }
 
 void OpenVolumeMeshObject::draw_viewport_ui()
@@ -565,18 +559,19 @@ void OpenVolumeMeshObject::draw_viewport_ui()
         ImGui::OpenPopup("PickObjectPopup");
         request_pick_popup_ = false;
     }
-    if (picked_pixel_.entity.object_id == id() && ImGui::BeginPopup("PickObjectPopup")) {
+    const auto& picked_pixel = scene()->app()->picked_pixel();
+    if (picked_pixel.entity.object_id == id() && ImGui::BeginPopup("PickObjectPopup")) {
         const auto& device = scene()->app()->gpu_context().device;
 
         if (pick_mode_ == PickMode::PROP_VIS) {
-            prop_vis_.draw_picked_properties_ui(mesh(), picked_pixel_);
+            prop_vis_.draw_picked_properties_ui(mesh(), picked_pixel);
 
             // Zoom to the picked entity
             if (ImGui::Button(ICON_FA_MAGNIFYING_GLASS)) {
                 const float s = std::max<float>(bbox_.diagonal()*0.01f, 0.01f);
                 BoundingBox bbox;
-                bbox.expand_with_point(picked_pixel_.position-Vec3(s,s,s));
-                bbox.expand_with_point(picked_pixel_.position+Vec3(s,s,s));
+                bbox.expand_with_point(picked_pixel.position-Vec3(s,s,s));
+                bbox.expand_with_point(picked_pixel.position+Vec3(s,s,s));
                 scene_->zoom_to_box(bbox);
             }
         }

@@ -26,7 +26,6 @@ protected:
         int cell_index = 0;
     } minecraft_state_;
     bool request_pick_popup_ = false;
-    Picker::Pixel picked_pixel_;
 
     std::shared_ptr<VolMesh> mesh_;
     VolMeshBuffers buffers_;
