@@ -27,7 +27,7 @@ void HexObject::render(
 bool HexObject::on_mouse_just_pressed(const Picker::Pixel& _p, const Mouse::Button _button)
 {
     if (_button == Mouse::Button::RIGHT) {
-        request_pick_popup_ = true;
+        request_popup();
         return true;
     }
     return false;
@@ -35,14 +35,10 @@ bool HexObject::on_mouse_just_pressed(const Picker::Pixel& _p, const Mouse::Butt
 
 void HexObject::draw_viewport_ui()
 {
-    if (request_pick_popup_) {
-        ImGui::OpenPopup("PickObjectPopup");
-        request_pick_popup_ = false;
-    }
     const auto& picked_pixel = scene()->app()->picked_pixel();
     if (picked_pixel.entity.object_id == id()
         && picked_pixel.entity.entity_type == Picker::EntityType::HALFFACE
-        && ImGui::BeginPopup("PickObjectPopup")) {
+        && begin_popup()) {
         const auto& device = scene()->app()->render_context().device;
 
         OVM::FH fh = OVM::HFH(picked_pixel.entity.entity_index).face_handle();

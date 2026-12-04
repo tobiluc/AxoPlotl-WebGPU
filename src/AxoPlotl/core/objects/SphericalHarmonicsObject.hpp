@@ -28,7 +28,7 @@ public:
         internal::Scene* _scene) :
         ObjectBase(_scene, "")
     {
-        this->name_ = "SH " + std::to_string(id_);
+        this->name_ = "SH " + std::to_string(id());
     }
 
     ~SHObject() {

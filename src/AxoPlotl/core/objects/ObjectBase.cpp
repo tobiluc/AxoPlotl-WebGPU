@@ -26,4 +26,18 @@ bool ObjectBase::draw_name_input_ui() {
     return ImGui::InputText("Name", name_.data(), 1024);
 }
 
+void ObjectBase::request_popup()
+{
+    requested_popup_ = true;
+}
+
+bool ObjectBase::begin_popup()
+{
+    if (requested_popup_) {
+        requested_popup_ = false;
+        ImGui::OpenPopup("ObjectRequestedPopup");
+    }
+    return ImGui::BeginPopup("ObjectRequestedPopup");
+}
+
 }

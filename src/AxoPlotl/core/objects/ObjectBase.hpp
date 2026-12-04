@@ -78,11 +78,13 @@ public:
         return internal_;
     }
 
+private:
+    int id_;
+    bool requested_popup_ = false;
+
 protected:
     internal::Scene* scene_;
-    int id_;
     std::string name_;
-    //std::unique_ptr<RendererBase> renderer_;
     Mat4x4 transform_;
     static int id_counter_;
     BoundingBox bbox_;
@@ -90,6 +92,12 @@ protected:
     bool target_ = false;
     bool visible_ = true;
     bool internal_ = false;
+
+    /// Request a Popup
+    void request_popup();
+
+    /// Start drawing a Popup if it has been requested using request_popup()
+    bool begin_popup();
 };
 
 };

@@ -1,5 +1,5 @@
 #include <AxoPlotl/AxoPlotl.hpp>
-#include "HexahedronObject.hpp""
+#include "HexahedronObject.hpp"
 
 int main()
 {

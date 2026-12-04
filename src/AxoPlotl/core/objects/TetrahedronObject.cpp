@@ -65,7 +65,7 @@ void TetObject::init()
         VolMeshBuffers::Flag::INIT_CELL_BUFFERS);
 
     renderer_.init(
-        id_, scene()->app()->render_context(),
+        id(), scene()->app()->render_context(),
         mesh_data_.vertices_positions,
         mesh_data_.cells_indices,
         mesh_data_.cells_centers,

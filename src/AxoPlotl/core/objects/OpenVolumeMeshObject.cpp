@@ -23,7 +23,7 @@ OpenVolumeMeshObject::OpenVolumeMeshObject(
 {
     this->name_ = _filepath.has_value()?
                       _filepath.value().stem().string() :
-                      "New Volume Mesh Object " + std::to_string(id_);
+                      "New Volume Mesh Object " + std::to_string(id());
 
     if (_filepath.has_value()) {
         // std::cerr << _filepath.value() << std::endl;
@@ -41,7 +41,7 @@ bool OpenVolumeMeshObject::on_mouse_just_pressed(const Picker::Pixel& _p, const 
         case PickMode::PROP_VIS:
         {
             if (_button == Mouse::Button::RIGHT) {
-                request_pick_popup_ = true;
+                request_popup();
             }
             return true;
         }
@@ -552,12 +552,8 @@ void OpenVolumeMeshObject::draw_viewport_ui()
     //--------------
     // Pick Popup
     //--------------
-    if (request_pick_popup_) {
-        ImGui::OpenPopup("PickObjectPopup");
-        request_pick_popup_ = false;
-    }
     const auto& picked_pixel = scene()->app()->picked_pixel();
-    if (picked_pixel.entity.object_id == id() && ImGui::BeginPopup("PickObjectPopup")) {
+    if (picked_pixel.entity.object_id == id() && begin_popup()) {
         const auto& device = scene()->app()->render_context().device;
 
         if (pick_mode_ == PickMode::PROP_VIS) {

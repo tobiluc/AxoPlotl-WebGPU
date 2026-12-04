@@ -35,7 +35,6 @@ private:
     VolMeshRendererCollection renderers_;
     VolMesh mesh_;
     VolMeshBuffers mesh_data_;
-    bool request_pick_popup_ = false;
 public:
     HexObject(
         internal::Scene* _scene) :
@@ -43,7 +42,7 @@ public:
         mesh_(create_hex()),
         mesh_data_(std::make_shared<VolMesh>(mesh_))
     {
-        this->name_ = "Hex " + std::to_string(id_);
+        this->name_ = "Hex " + std::to_string(id());
     }
 
     ~HexObject() {

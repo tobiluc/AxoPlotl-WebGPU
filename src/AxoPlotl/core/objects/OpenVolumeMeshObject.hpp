@@ -25,7 +25,6 @@ protected:
         int k_ring = 1;
         int cell_index = 0;
     } minecraft_state_;
-    bool request_pick_popup_ = false;
 
     std::shared_ptr<VolMesh> mesh_;
     VolMeshBuffers buffers_;

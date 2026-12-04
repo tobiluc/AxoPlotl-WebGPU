@@ -23,7 +23,7 @@ public:
         mesh_(std::make_shared<VolMesh>(VolMesh())),
         mesh_data_(mesh_)
     {
-        this->name_ = "Tet " + std::to_string(id_);
+        this->name_ = "Tet " + std::to_string(id());
         OVM::VH vh0 = mesh_->add_vertex(OVMVec3(0,0,0));
         OVM::VH vh1 = mesh_->add_vertex(OVMVec3(0,0,1));
         OVM::VH vh2 = mesh_->add_vertex(OVMVec3(1,0,0));
