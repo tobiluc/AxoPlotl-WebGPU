@@ -1,6 +1,5 @@
 #pragma once
 #include <AxoPlotl/rendering/renderers/RendererBase.hpp>
-#include "AxoPlotl/rendering/MyGpuContext.hpp"
 #include <AxoPlotl/core/mesh/VolMeshBuffers.hpp>
 #include "AxoPlotl/rendering/renderers/PropertyRendererBase.hpp"
 

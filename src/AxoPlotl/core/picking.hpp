@@ -100,6 +100,7 @@ public:
         float _x, float _y);
 
     const Picker::Pixel& pixel() const {return pixel_;}
+    void set_empty_pixel() {pixel_ = Pixel{};}
 };
 
 }

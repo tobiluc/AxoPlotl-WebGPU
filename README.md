@@ -75,26 +75,6 @@ the vertices are rendered instead of both entitites.
 - [x] Edges are thinner in the middle (wrong vertex order in quad?)
 - [ ] Z-Fighting between Faces/Cells for large scale meshes - precision error?
 
-
-### Backend Version Update
-
-Since updating to a newer version of xcode-select (command line tools), there have been some issues.
-The Apple clang update from 15.0.0 (clang-1500.1.0.2.5) to 17.0.0 (clang-1700.0.13.5)
-lead to an error in the dawn distribution
-caused by some const pointer in std::allocator which is not allowed.
-To fix it I needed to update dawn (6536) to (7069). 
-Additionally, there are a few manual changes necessary
-in the fetched dependencies listed below.
-The original version of AxoPlotl for apple clang 15 is found under the clang15 tag.
-
-1. Replace the file "external/imgui/backends/imgui_impl_webgpu.cpp" with "files/imgui_impl_webgpu.cpp".
-2. (seems no longer necessary) Replace the file "external/glfw3webgpu/glfw3webgpu.c" with "files/glfw3webgpu.c".
-
-
-These modified files are within AxoPlotl/files.
-(18.04.2026)
-
-
 ### Building
 
 MacOS

@@ -166,9 +166,11 @@ InspectorTool ObjectsControlTool()
             && ImGui::BeginPopup("popup_object_settings"))
         {
             _app->scene().get_object(settings_object_id_)->draw_settings_ui();
-            ImGui::SeparatorText("Danger Zone");
-            if (ImGui::Button(ICON_FA_TRASH)) {
-                obj->deleted() = true;
+            if (ImGui::CollapsingHeader("Danger Zone")) {
+                if (ImGui::Button(ICON_FA_TRASH)) {
+                    obj->deleted() = true;
+                }
+                ImGui::SetItemTooltip("Delete Object");
             }
             ImGui::EndPopup();
         }

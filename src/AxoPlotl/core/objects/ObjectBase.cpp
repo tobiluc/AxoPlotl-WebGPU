@@ -23,7 +23,7 @@ bool ObjectBase::on_mouse_down(const Picker::Pixel& _p, const Mouse::Button _but
 } 
 
 bool ObjectBase::draw_name_input_ui() {
-    return ImGui::InputText("Name", name_.data(), name_.size());
+    return ImGui::InputText("Name", name_.data(), 1024);
 }
 
 }

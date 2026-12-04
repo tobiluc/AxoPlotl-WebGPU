@@ -66,6 +66,8 @@ public:
 
     void recompute_bounding_box() override;
 
+    void zoom_to_entity(Picker::EntityType _type, uint32_t _index) const;
+
     bool visualize_property(
         const std::string& _property_name,
         std::optional<OVM::EntityType> _entity_type = std::nullopt,

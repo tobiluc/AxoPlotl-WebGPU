@@ -1,6 +1,6 @@
 #pragma once
 
-#include "AxoPlotl/rendering/MyGpuContext.hpp"
+#include "AxoPlotl/rendering/RenderContext.hpp"
 #include <AxoPlotl/io/read_shader.hpp>
 #include <AxoPlotl/rendering/helpers/BufferData.hpp>
 #include <AxoPlotl/rendering/helpers/multisampling.hpp>

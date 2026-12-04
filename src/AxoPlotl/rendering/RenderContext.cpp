@@ -1,4 +1,4 @@
-#include "MyGpuContext.hpp"
+#include "RenderContext.hpp"
 #include <AxoPlotl/rendering/wgpu_commons.hpp>
 
 namespace AxoPlotl::internal

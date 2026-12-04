@@ -5,7 +5,7 @@
 #include "AxoPlotl/core/picking.hpp"
 #include "AxoPlotl/rendering/PickingTextureVis.hpp"
 #include <webgpu/webgpu.hpp>
-#include <AxoPlotl/rendering/MyGpuContext.hpp>
+#include <AxoPlotl/rendering/RenderContext.hpp>
 #include <AxoPlotl/Config.hpp>
 #include <AxoPlotl/utils/ViewSize.hpp>
 
@@ -65,6 +65,7 @@ private:
 
     GLFWwindow* window_;
     Viewport viewport_;
+    bool popup_open_ = false;
 
     std::vector<std::unique_ptr<Scene>> scenes_;
     uint32_t current_scene_index_ = 0;

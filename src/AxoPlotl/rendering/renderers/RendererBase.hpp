@@ -6,6 +6,7 @@
 #include <AxoPlotl/rendering/ColorMap.hpp>
 #include <AxoPlotl/core/picking.hpp>
 #include <AxoPlotl/utils/ViewSize.hpp>
+#include <AxoPlotl/rendering/RenderContext.hpp>
 
 namespace AxoPlotl::internal
 {

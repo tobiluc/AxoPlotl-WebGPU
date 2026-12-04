@@ -352,7 +352,7 @@ void Application::frame_tick()
         //------------------
         const auto just_pressed = Mouse::get_button_just_pressed();
         const auto down = Mouse::get_button_down();
-        if (just_pressed.has_value() || down.has_value())
+        if ((just_pressed.has_value() || down.has_value()) && !popup_open_ && viewport().hovered())
         {
             const auto pos = viewport().mouse_to_local();
 
@@ -366,8 +366,11 @@ void Application::frame_tick()
                 );
                 if (res.success && picker_.pixel().entity.object_id < UINT32_MAX) {
                     if (auto obj = scene().get_object(picker_.pixel().entity.object_id)) {
-                        if (just_pressed.has_value()) {obj->on_mouse_just_pressed(res.pixel, just_pressed.value());}
-                        else if (down.has_value()) {obj->on_mouse_down(res.pixel, down.value());}
+                        if (just_pressed.has_value()) {
+                            obj->on_mouse_just_pressed(res.pixel, just_pressed.value());
+                        } else if (down.has_value()) {
+                            obj->on_mouse_down(res.pixel, down.value());
+                        }
                     }
                 }
             }
@@ -700,6 +703,8 @@ void Application::draw_editor_ui()
     draw_viewport_ui();
     
     draw_inspector_ui();
+
+    popup_open_ = ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId);
 
     ImGui::Render();
 }

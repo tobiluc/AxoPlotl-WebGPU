@@ -1,6 +1,7 @@
 #include "OpenVolumeMeshObject.hpp"
 #include "AxoPlotl/gui/widgets/draw_basic_renderer_settings.hpp"
 #include "AxoPlotl/gui/widgets/draw_toggle.hpp"
+#include "AxoPlotl/gui/widgets/input_matrix.hpp"
 #include "AxoPlotl/properties/property_calculations.hpp"
 #include "IconsFontAwesome7.h"
 #include "imgui.h"
@@ -42,7 +43,7 @@ bool OpenVolumeMeshObject::on_mouse_just_pressed(const Picker::Pixel& _p, const 
             if (_button == Mouse::Button::RIGHT) {
                 request_pick_popup_ = true;
             }
-            break;
+            return true;
         }
         case PickMode::MINECRAFT:
         {
@@ -59,7 +60,7 @@ bool OpenVolumeMeshObject::on_mouse_just_pressed(const Picker::Pixel& _p, const 
                         }
                     }
                 }
-                break;
+                return true;
             }
             case MinecraftState::Mode::SUB:
             {
@@ -70,14 +71,14 @@ bool OpenVolumeMeshObject::on_mouse_just_pressed(const Picker::Pixel& _p, const 
                         buffers_.mesh_bits.set_cell_bit(ch, false);
                     }
                 }
-                break;
+                return true;
             }
             default: break;
             }
         }
         default: break;
     }
-    return true;
+    return false;
 }
 
 bool OpenVolumeMeshObject::on_mouse_down(const Picker::Pixel& _p, const Mouse::Button _button)
@@ -89,49 +90,46 @@ void OpenVolumeMeshObject::draw_settings_ui()
 {
     draw_name_input_ui();
 
-    ImGui::PushID(0);
-    gui::Toggle(renderers_.entity_renderer<OVM::Entity::Vertex>().enabled());
-    ImGui::SameLine();
-    if (ImGui::BeginMenu("Vertices")) {
-        gui::draw_basic_renderer_settings(renderers_.entity_renderer<OVM::Entity::Vertex>());
-        ImGui::EndMenu();
-    }
-    ImGui::PopID();
+    if (ImGui::CollapsingHeader("Rendering", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+        auto draw_entity_renderer_settings = [](const char* name, auto& renderer) {
+            ImGui::PushID(name);
+            gui::Toggle(renderer.enabled());
+            ImGui::SameLine();
+            if (ImGui::CollapsingHeader(name)) {
+                ImGui::Indent();
+                gui::draw_basic_renderer_settings(renderer);
+                ImGui::Unindent();
+            }
 
-    ImGui::PushID(1);
-    gui::Toggle(renderers_.entity_renderer<OVM::Entity::Edge>().enabled());
-    ImGui::SameLine();
-    if (ImGui::BeginMenu("Edges")) {
-        gui::draw_basic_renderer_settings(renderers_.entity_renderer<OVM::Entity::Edge>());
-        ImGui::EndMenu();
-    }
-    ImGui::PopID();
+            ImGui::PopID();
+        };
 
-    ImGui::PushID(2);
-    gui::Toggle(renderers_.entity_renderer<OVM::Entity::Face>().enabled());
-    ImGui::SameLine();
-    if (ImGui::BeginMenu("Faces")) {
-        gui::draw_basic_renderer_settings(renderers_.entity_renderer<OVM::Entity::Face>());
-        ImGui::EndMenu();
+        draw_entity_renderer_settings("Vertices", renderers_.entity_renderer<OVM::Entity::Vertex>());
+        draw_entity_renderer_settings("Edges", renderers_.entity_renderer<OVM::Entity::Edge>());
+        draw_entity_renderer_settings("Faces", renderers_.entity_renderer<OVM::Entity::Face>());
+        draw_entity_renderer_settings("Cells", renderers_.entity_renderer<OVM::Entity::Cell>());
     }
-    ImGui::PopID();
-
-    ImGui::PushID(3);
-    gui::Toggle(renderers_.entity_renderer<OVM::Entity::Cell>().enabled());
-    ImGui::SameLine();
-    if (ImGui::BeginMenu("Cells")) {
-        gui::draw_basic_renderer_settings(renderers_.entity_renderer<OVM::Entity::Cell>());
-        ImGui::EndMenu();
-    }
-    ImGui::PopID();
 
     // Clip Box
     // Each entity technically has their own, but we
     // just modify all at once.
-    const auto& bbox = bounding_box();
-    ClipBox& cb = renderers_.entity_renderer<OVM::Entity::Vertex>().clip_box();
-    gui::draw_clipbox_settings(cb, bbox);
-    renderers_.set_clip_box(cb);
+    if (ImGui::CollapsingHeader("Clip Box")) {
+        const auto& bbox = bounding_box();
+        ClipBox& cb = renderers_.entity_renderer<OVM::Entity::Vertex>().clip_box();
+        gui::draw_clipbox_settings(cb, bbox);
+        renderers_.set_clip_box(cb);
+    }
+
+    if (ImGui::CollapsingHeader("Transform")) {
+        if (gui::Matrix("Transform", 4, 4, &transform_[0][0])) {
+            recompute_bounding_box();
+        }
+        if (ImGui::Button(ICON_FA_ROTATE_LEFT)) {
+            transform_ = Mat4x4(1);
+        }
+        ImGui::SetItemTooltip("Reset Transform to Identity");
+    }
 }
 
 void OpenVolumeMeshObject::draw_info_ui()
@@ -389,7 +387,7 @@ void OpenVolumeMeshObject::draw_selected_ui()
 
             // Set individual Bits
             {
-                if (ImGui::InputInt("Set Cell", &minecraft_state_.cell_index)) {
+                if (ImGui::InputInt("Cell Index", &minecraft_state_.cell_index)) {
                     minecraft_state_.cell_index = std::clamp<uint32_t>(minecraft_state_.cell_index, 0u, mesh().n_cells());
                 }
                 ImGui::SameLine();
@@ -567,15 +565,46 @@ void OpenVolumeMeshObject::draw_viewport_ui()
 
             // Zoom to the picked entity
             if (ImGui::Button(ICON_FA_MAGNIFYING_GLASS)) {
-                const float s = std::max<float>(bbox_.diagonal()*0.01f, 0.01f);
-                BoundingBox bbox;
-                bbox.expand_with_point(picked_pixel.position-Vec3(s,s,s));
-                bbox.expand_with_point(picked_pixel.position+Vec3(s,s,s));
-                scene_->zoom_to_box(bbox);
+                zoom_to_entity(picked_pixel.entity.entity_type, picked_pixel.entity.entity_index);
             }
         }
         ImGui::EndPopup();
     }
+}
+
+void OpenVolumeMeshObject::zoom_to_entity(Picker::EntityType _type, uint32_t _index) const
+{
+    std::vector<OVMVec3> pts;
+    switch (_type) {
+    case internal::Picker::EntityType::VERTEX: {
+        pts.push_back(mesh().point(OVM::VH(_index)));
+        break;
+    }
+    case internal::Picker::EntityType::HALFEDGE: {
+        pts.push_back(mesh().point(mesh().from_vertex_handle(OVM::HEH(_index))));
+        pts.push_back(mesh().point(mesh().to_vertex_handle(OVM::HEH(_index))));
+        break;
+    }
+    case internal::Picker::EntityType::HALFFACE: {
+        for (OVM::VH vh : mesh().halfface_vertices(OVM::HFH(_index))) {
+            pts.push_back(mesh().point(vh));
+        }
+        break;
+    }
+    case internal::Picker::EntityType::CELL: {
+        for (OVM::VH vh : mesh().cell_vertices(OVM::CH(_index))) {
+            pts.push_back(mesh().point(vh));
+        }
+        break;
+    }
+    default:
+        return;
+    }
+    BoundingBox bbox;
+    for (const auto& p : pts) {
+        bbox.expand_with_point(transform_ * Vec4(p[0],p[1],p[2],1));
+    }
+    scene_->zoom_to_box(bbox);
 }
 
 bool OpenVolumeMeshObject::visualize_property(
@@ -603,7 +632,8 @@ void OpenVolumeMeshObject::visualize_like(const OpenVolumeMeshObject& _obj)
 void OpenVolumeMeshObject::recompute_bounding_box()
 {
     bbox_.reset();
-    for (const auto& p : mesh().vertex_positions()) {
+    for (const auto& p0 : mesh().vertex_positions()) {
+        Vec3 p = transform_ * Vec4(p0[0],p0[1],p0[2],1);
         bbox_.expand_with_point(p);
     }
 }

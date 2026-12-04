@@ -14,7 +14,7 @@ if (NOT TARGET imgui)
     #add_definitions(-DWGPU_SKIP_PROMOTED_STRUCTS)
 
     # Replace the fetched backend implementation
-    file(COPY "${AXOPLOTL_ROOT_DIR}/files/imgui_impl_wgpu.cpp" DESTINATION "${imgui_SOURCE_DIR}/backends")
+    file(COPY "${AXOPLOTL_ROOT_DIR}/replacements/imgui_impl_wgpu.cpp" DESTINATION "${imgui_SOURCE_DIR}/backends")
 
     set(IMGUI_DIR "${AXOPLOTL_EXTERNAL_DIR}/imgui")
     add_library(imgui STATIC

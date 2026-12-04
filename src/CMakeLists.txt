@@ -34,6 +34,7 @@ add_library(AxoPlotlCore
     AxoPlotl/rendering/renderers/SphericalHarmonicsRenderer.cpp
 
     AxoPlotl/gui/widgets/input_slider.cpp
+    AxoPlotl/gui/widgets/input_matrix.cpp
     AxoPlotl/gui/fonts.cpp
 
     AxoPlotl/gui/widgets/draw_range_sliders.cpp
@@ -59,7 +60,7 @@ add_library(AxoPlotlCore
     AxoPlotl/IO/file_access.cpp
     AxoPlotl/IO/texture_io.cpp
 
-    AxoPlotl/rendering/MyGpuContext.cpp
+    AxoPlotl/rendering/RenderContext.cpp
     AxoPlotl/rendering/PickingTextureVis.cpp
     AxoPlotl/core/mesh/VolMeshBits.cpp
     AxoPlotl/gui/cursors.cpp

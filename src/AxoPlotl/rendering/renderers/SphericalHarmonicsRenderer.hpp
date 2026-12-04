@@ -1,6 +1,5 @@
 #pragma once
 #include <AxoPlotl/rendering/renderers/RendererBase.hpp>
-#include "AxoPlotl/rendering/MyGpuContext.hpp"
 #include <AxoPlotl/core/AxoPlotl_fwd.hpp>
 
 namespace AxoPlotl::internal
