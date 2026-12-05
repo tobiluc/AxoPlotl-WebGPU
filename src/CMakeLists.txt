@@ -65,6 +65,7 @@ add_library(AxoPlotlCore
     AxoPlotl/core/mesh/VolMeshBits.cpp
     AxoPlotl/gui/cursors.cpp
 )
+add_library("AxoPlotl::AxoPlotlCore" ALIAS AxoPlotlCore)
 
 #===============================
 # Fetch and Link Dependencies
