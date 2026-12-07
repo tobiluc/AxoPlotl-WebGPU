@@ -235,35 +235,28 @@ void MeshHalfEdgeRenderer::create_pipeline(const RenderContext &_render_context)
     pipeline_state_.pipeline_ = _render_context.device.createRenderPipeline(pipelineDesc);
 }
 
-void MeshHalfEdgeRenderer::update_halfedge_property_data(const std::vector<PropContainer>& _data)
+void MeshHalfEdgeRenderer::update_property_data(const std::vector<PropContainer>& _data)
 {
-    if (!initialized_) {return;}
-    if (_data.size() != n_halfedges_) {
-        std::cerr << "ERROR: #Props != #Halfedges" << std::endl;
-        return;
-    }
-
-    pipeline_state_.device_.getQueue().writeBuffer(
-        halfedge_property_buffer_,
-        0,
-        _data.data(),
-        sizeof(PropContainer) * _data.size()
+    if (!initialized_ || _data.empty()) {return;}
+    if (_data.size() == n_halfedges_)
+    {
+        pipeline_state_.device_.getQueue().writeBuffer(
+            halfedge_property_buffer_,
+            0,
+            _data.data(),
+            sizeof(PropContainer) * _data.size()
         );
-}
-
-void MeshHalfEdgeRenderer::update_edge_property_data(const std::vector<PropContainer>& _data)
-{
-    if (!initialized_) {return;}
-    if (_data.size() != n_halfedges_/2u) {
-        std::cerr << "ERROR: #Props != #Edges" << std::endl;
-        return;
     }
-    std::vector<PropContainer> newData(n_halfedges_);
-    for (size_t i = 0; i < _data.size(); ++i) {
-        newData[(i<<1u)] = _data[i];
-        newData[(i<<1u)+1u] = _data[i];
+    else if (_data.size()*2u == n_halfedges_)
+    {
+        // duplicate edge data for halfedges
+        std::vector<PropContainer> newData(n_halfedges_);
+        for (size_t i = 0; i < _data.size(); ++i) {
+            newData[(i<<1u)] = _data[i];
+            newData[(i<<1u)+1u] = _data[i];
+        }
+        update_property_data(newData);
     }
-    update_halfedge_property_data(newData);
 }
 
 void MeshHalfEdgeRenderer::render(

@@ -249,35 +249,28 @@ void MeshHalfFaceRenderer::create_pipeline(
     pipeline_state_.pipeline_ = _render_context.device.createRenderPipeline(pipelineDesc);
 }
 
-void MeshHalfFaceRenderer::update_halfface_property_data(const std::vector<PropContainer>& _data)
+void MeshHalfFaceRenderer::update_property_data(const std::vector<PropContainer>& _data)
 {
-    if (!initialized_) {return;}
-    if (_data.size() != n_halffaces_) {
-        std::cerr << "ERROR: #Props != #Halffaces" << std::endl;
-        return;
-    }
-
-    pipeline_state_.device_.getQueue().writeBuffer(
+    if (!initialized_ || _data.empty()) {return;}
+    if (_data.size() == n_halffaces_)
+    {
+        pipeline_state_.device_.getQueue().writeBuffer(
         property_buffer_,
         0,
         _data.data(),
         sizeof(PropContainer) * _data.size()
         );
-}
-
-void MeshHalfFaceRenderer::update_face_property_data(const std::vector<PropContainer>& _data)
-{
-    if (!initialized_) {return;}
-    if (_data.size()*2u != n_halffaces_) {
-        std::cerr << "ERROR: #Props != #Faces" << std::endl;
-        return;
     }
-    std::vector<PropContainer> newData(n_halffaces_);
-    for (size_t i = 0; i < _data.size(); ++i) {
-        newData[(i<<1u)] = _data[i];
-        newData[(i<<1u)+1u] = _data[i];
+    else if (_data.size()*2u == n_halffaces_)
+    {
+        // duplicate face data for halffaces
+        std::vector<PropContainer> newData(n_halffaces_);
+        for (size_t i = 0; i < _data.size(); ++i) {
+            newData[(i<<1u)] = _data[i];
+            newData[(i<<1u)+1u] = _data[i];
+        }
+        update_property_data(newData);
     }
-    update_halfface_property_data(newData);
 }
 
 void MeshHalfFaceRenderer::render(

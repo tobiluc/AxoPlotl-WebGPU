@@ -62,7 +62,7 @@ void SegmentObject::init()
     mesh_data_.create_buffers(scene()->app()->render_context().device,
                 VolMeshBuffers::Flag::INIT_EDGE_BUFFERS);
     renderer_.init(id(), scene()->app()->render_context(), mesh_data_.vertices_positions, mesh_data_.halfedges_instances);
-    renderer_.update_edge_property_data({{1,1,1,1}}); // white
+    renderer_.update_property_data({{1,1,1,1}}); // white
 }
 
 void SegmentObject::cleanup()

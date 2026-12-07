@@ -76,9 +76,7 @@ public:
               const BufferData<VolMeshBuffers::Normal>& _halffaces_normals,
               const Options& _opt = Options());
 
-    void update_face_property_data(const std::vector<PropContainer>& _data);
-
-    void update_halfface_property_data(const std::vector<PropContainer>& _data);
+    void update_property_data(const std::vector<PropContainer>& _data);
 
     void render(
         const ViewSize& _size,

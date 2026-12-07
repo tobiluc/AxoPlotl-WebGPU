@@ -81,9 +81,7 @@ public:
               const BufferData<Position>& _vertices_positions,
               const BufferData<VolMeshBuffers::HalfEdgeInstance>& _halfedges_instances);
 
-    void update_halfedge_property_data(const std::vector<PropContainer>& _data);
-
-    void update_edge_property_data(const std::vector<PropContainer>& _data);
+    void update_property_data(const std::vector<PropContainer>& _data);
 
     void render(
         const ViewSize& _size,
