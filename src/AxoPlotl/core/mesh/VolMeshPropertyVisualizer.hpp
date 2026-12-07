@@ -135,14 +135,15 @@ public:
                 } else {
                     col_rend.update_property_data(data);
                 }
-                col_rend.property_filter_options().value_mode = get_buffer_property_type<T>();
             }
+            col_rend.property_filter_options().value_mode = get_buffer_property_type<T>();
 
             // Upload Data to Vector Renderer
             if constexpr(is_vector<T>) {
                 if constexpr(vector_dim<T> == 3) {
                     const auto& data = get_buffer_property_data_vec4<T,EntityTag>(_mesh, _pp);
                     _renderers.vector3_renderer().update_vector_data(data);
+                    _renderers.vector3_renderer().enabled() = true;
                 }
             }
 
@@ -151,6 +152,7 @@ public:
                 if constexpr(has_rows_and_cols<T,3,3>) {
                     const auto& data = get_buffer_property_data_mat3x4<T,EntityTag>(_mesh, _pp);
                     _renderers.matrix3x3_renderer().update_matrix_data(data);
+                    _renderers.matrix3x3_renderer().enabled() = true;
                 }
             }
 

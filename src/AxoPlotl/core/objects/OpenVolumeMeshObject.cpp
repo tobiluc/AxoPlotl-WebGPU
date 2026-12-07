@@ -109,6 +109,8 @@ void OpenVolumeMeshObject::draw_settings_ui()
         draw_entity_renderer_settings("Edges", renderers_.entity_renderer<OVM::Entity::Edge>());
         draw_entity_renderer_settings("Faces", renderers_.entity_renderer<OVM::Entity::Face>());
         draw_entity_renderer_settings("Cells", renderers_.entity_renderer<OVM::Entity::Cell>());
+        // draw_entity_renderer_settings("Vectors", renderers_.vector3_renderer());
+        // draw_entity_renderer_settings("Matrices", renderers_.matrix3x3_renderer());
     }
 
     // Clip Box

@@ -98,9 +98,12 @@ public:
             || edge_renderer_.property_filter_options().value_mode == PropValueMode::VEC3
             || face_renderer_.property_filter_options().value_mode == PropValueMode::VEC3
             || cell_renderer_.property_filter_options().value_mode == PropValueMode::VEC3;
-
         vec3_renderer_.render(_size, _render_pass, mvp_mat);
 
+        mat3x3_renderer_.enabled() = vertex_renderer_.property_filter_options().value_mode == PropValueMode::MAT3x3
+            || edge_renderer_.property_filter_options().value_mode == PropValueMode::MAT3x3
+            || face_renderer_.property_filter_options().value_mode == PropValueMode::MAT3x3
+            || cell_renderer_.property_filter_options().value_mode == PropValueMode::MAT3x3;
         mat3x3_renderer_.render(_size, _render_pass, mvp_mat);
     }
 };
