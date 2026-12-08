@@ -1,5 +1,6 @@
 #pragma once
 #include <AxoPlotl/rendering/renderers/renderers.hpp>
+#include <utility>
 
 namespace AxoPlotl::internal
 {
@@ -30,6 +31,16 @@ public:
     MeshHalfFaceRenderer& face_renderer() {return face_renderer_;}
     MeshCellRenderer& cell_renderer() {return cell_renderer_;}
 
+    template <typename Func, typename... Args>
+    void call_for_each(Func&& _func, Args&&... _args) {
+        (_func(std::forward<Args>(_args)), ...);
+    }
+
+    template <typename... Renderers>
+    bool has_value_mode(PropValueMode _mode, Renderers&... _renderers) {
+        return ((_renderers.property_filter_options().value_mode == _mode) || ...);
+    }
+
     void init(uint32_t _object_id, const VolMeshBuffers& _data, const RenderContext& _render_context)
     {
         const wgpu::Device& device = _render_context.device;
@@ -53,27 +64,37 @@ public:
     }
 
     void cleanup() {
-        vertex_renderer_.cleanup();
-        edge_renderer_.cleanup();
-        face_renderer_.cleanup();
-        cell_renderer_.cleanup();
-        vec3_renderer_.cleanup();
-        mat3x3_renderer_.cleanup();
+        call_for_each(
+            [&](auto& renderer) {renderer.cleanup();},
+            cell_renderer_,
+            face_renderer_,
+            edge_renderer_,
+            vertex_renderer_,
+            vec3_renderer_,
+            mat3x3_renderer_
+        );
     }
 
     void set_directional_light(const DirectionalLight& _light) {
-        cell_renderer_.directional_light() = _light;
-        face_renderer_.directional_light() = _light;
-        edge_renderer_.directional_light() = _light;
-        vertex_renderer_.directional_light() = _light;
+        call_for_each(
+            [&](auto& renderer) {renderer.directional_light() = _light;},
+            cell_renderer_,
+            face_renderer_,
+            edge_renderer_,
+            vertex_renderer_
+        );
     }
 
     void set_clip_box(const ClipBox& _cb) {
-        edge_renderer_.clip_box() = _cb;
-        face_renderer_.clip_box() = _cb;
-        cell_renderer_.clip_box() = _cb;
-        vec3_renderer_.clip_box() = _cb;
-        mat3x3_renderer_.clip_box() = _cb;
+        call_for_each(
+            [&](auto& renderer) {renderer.clip_box() = _cb;},
+            cell_renderer_,
+            face_renderer_,
+            edge_renderer_,
+            vertex_renderer_,
+            vec3_renderer_,
+            mat3x3_renderer_
+        );
     }
 
     void configure_like(const VolMeshRendererCollection& _r) {
@@ -94,16 +115,23 @@ public:
         edge_renderer_.render(_size, _render_pass, _mvp, _selected_entity);
         vertex_renderer_.render(_size, _render_pass, _mvp, _selected_entity);
 
-        vec3_renderer_.enabled() = vertex_renderer_.property_filter_options().value_mode == PropValueMode::VEC3
-            || edge_renderer_.property_filter_options().value_mode == PropValueMode::VEC3
-            || face_renderer_.property_filter_options().value_mode == PropValueMode::VEC3
-            || cell_renderer_.property_filter_options().value_mode == PropValueMode::VEC3;
-        vec3_renderer_.render(_size, _render_pass, mvp_mat);
+        vec3_renderer_.enabled() = has_value_mode(
+            PropValueMode::VEC3,
+            vertex_renderer_,
+            edge_renderer_,
+            face_renderer_,
+            cell_renderer_
+        );
 
-        mat3x3_renderer_.enabled() = vertex_renderer_.property_filter_options().value_mode == PropValueMode::MAT3x3
-            || edge_renderer_.property_filter_options().value_mode == PropValueMode::MAT3x3
-            || face_renderer_.property_filter_options().value_mode == PropValueMode::MAT3x3
-            || cell_renderer_.property_filter_options().value_mode == PropValueMode::MAT3x3;
+        mat3x3_renderer_.enabled() = has_value_mode(
+            PropValueMode::MAT3x3,
+            vertex_renderer_,
+            edge_renderer_,
+            face_renderer_,
+            cell_renderer_
+        );
+
+        vec3_renderer_.render(_size, _render_pass, mvp_mat);
         mat3x3_renderer_.render(_size, _render_pass, mvp_mat);
     }
 };
