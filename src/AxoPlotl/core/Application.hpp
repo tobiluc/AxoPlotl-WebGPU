@@ -59,6 +59,7 @@ private:
     PickingTextureVis picking_renderer_;
 
     Picker picker_;
+    Vec3 mouse_world_position_;
 
     // Processed at the end of a frame and then removed
     std::vector<std::function<void()>> deferred_calls_;
@@ -163,6 +164,8 @@ public:
     const Picker::Pixel& picked_pixel() const {
         return picker_.pixel();
     }
+
+    const Vec3& mouse_world_position() const {return mouse_world_position_;}
 
 private:
     // Draw a frame and handle events

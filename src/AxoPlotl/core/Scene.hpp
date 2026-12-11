@@ -37,8 +37,15 @@ protected:
 
     wgpu::Buffer origin_position_buffer_;
     Matrix3x3Renderer unit_frame_renderer_;
+    // OpenVolumeMeshObject* mouse_obj_;
 
     Camera camera_;
+
+    auto get_objects_with_internal() const {
+        return objects_ | std::views::filter([&](const std::shared_ptr<ObjectBase> _obj) {
+            return !_obj->deleted();
+        });;
+    }
 
 public:
     DirectionalLight directional_light;
@@ -137,7 +144,7 @@ public:
     }
 
     std::shared_ptr<ObjectBase> get_object(int _id) const {
-        for (auto obj : get_objects()) {
+        for (auto obj : get_objects_with_internal()) {
             if (obj->id() == _id) {
                 return obj;
             }
@@ -147,7 +154,7 @@ public:
 
     template <typename Object>
     std::shared_ptr<Object> get_object(int _id) const {
-        for (auto const& obj : get_objects()) {
+        for (auto const& obj : get_objects_with_internal()) {
             if (obj->id() == _id) {
                 return std::dynamic_pointer_cast<Object>(obj);
             }
@@ -168,8 +175,8 @@ public:
         trigger_scene_redraw();
     }
 
-    Application* app() {return app_;}
-    const Application* app() const {return app_;}
+    Application& app() {return *app_;}
+    const Application& app() const {return *app_;}
 
     Camera& camera() {
         return camera_;

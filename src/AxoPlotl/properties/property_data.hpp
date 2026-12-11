@@ -97,18 +97,26 @@ constexpr PropValueMode get_buffer_property_type()
 template<typename T, typename EntityTag>
 std::vector<PropContainer> get_buffer_property_data(
     const VolMesh& _mesh,
-    OpenVolumeMesh::PropertyStorageBase* _prop
+    const OpenVolumeMesh::PropertyPtr<T, EntityTag>& _prop
     )
 {
-    auto prop = _mesh.get_property<T,EntityTag>((_prop)->name()).value();
     std::vector<PropContainer> data;
     data.reserve(_mesh.n<EntityTag>());
     for (auto h : mesh_entities<EntityTag>(_mesh)) {
-        auto d = get_buffer_property_data(static_cast<T>(prop[h]));
+        auto d = get_buffer_property_data(static_cast<T>(_prop[h]));
         if (d.has_value()) {data.push_back(*d);
         } else {data.emplace_back(0);}
     }
     return data;
+}
+
+template<typename T, typename EntityTag>
+std::vector<PropContainer> get_buffer_property_data(
+    const VolMesh& _mesh,
+    OpenVolumeMesh::PropertyStorageBase* _prop
+    )
+{
+    return get_buffer_property_data<T,EntityTag>(_mesh, _mesh.get_property<T,EntityTag>((_prop)->name()).value());
 }
 
 template<typename T, typename EntityTag>

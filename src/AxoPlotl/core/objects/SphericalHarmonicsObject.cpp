@@ -124,7 +124,7 @@ void SHObject::draw_viewport_ui()
         ImGui::OpenPopup("PickObjectPopup");
         request_pick_popup_ = false;
     }
-    const auto& p = scene()->app()->picked_pixel();
+    const auto& p = scene().app().picked_pixel();
     if (p.entity.object_id == id() && ImGui::BeginPopup("PickObjectPopup"))
     {
         auto polar_angle = [](const Vec3& _pos) -> float {
@@ -153,7 +153,7 @@ void SHObject::draw_viewport_ui()
 
 void SHObject::init()
 {
-    renderer_.init(id(), scene()->app()->render_context(), render_resolution_);
+    renderer_.init(id(), scene().app().render_context(), render_resolution_);
 
     renderer_.update([&](const Vec3& _pos) -> float
     {

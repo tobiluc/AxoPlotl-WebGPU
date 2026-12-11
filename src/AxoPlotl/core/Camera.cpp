@@ -249,4 +249,50 @@ void Camera::orient_up(const Vec3& _up)
     orientation_ = glm::quatLookAtRH(forward, glm::normalize(_up));
 }
 
+Camera::Ray Camera::get_ray(const ViewSize &_viewsize, const Vec2 &_ndc) const
+{
+    Mat4x4 inv_vp = glm::inverse(get_projection_matrix(_viewsize) * get_view_matrix());
+
+    Vec4 near_clip(_ndc.x, _ndc.y, 0.0f, 1.0f);
+    Vec4 far_clip (_ndc.x, _ndc.y, 1.0f, 1.0f);
+
+    Vec4 near_world = inv_vp * near_clip;
+    Vec4 far_world  = inv_vp * far_clip;
+
+    near_world /= near_world.w;
+    far_world  /= far_world.w;
+
+    return Ray{
+        .origin = Vec3(near_world),
+        .direction = glm::normalize(
+            Vec3(far_world - near_world)
+        )
+    };
+}
+
+std::optional<Vec3> Camera::mouse_plane_intersection(
+    const ViewSize& _view_size,
+    const Vec2& _mouse_pos,
+    const Vec3& _origin) const
+{
+    const auto& ray = get_ray(_view_size, _view_size.ndc(_mouse_pos[0], _mouse_pos[1]));
+
+    Vec3 plane_normal = glm::normalize(orbit_center_ - eye_position());
+    float denominator = glm::dot(ray.direction, plane_normal);
+
+    if (std::abs(denominator) < 1e-6f) {return std::nullopt;}
+
+    float t = glm::dot(_origin - ray.origin, plane_normal) / denominator;
+
+    if (t < 0.0f) {return std::nullopt;}
+
+    // std::cerr << "Ray Origin " << ray.origin[0] << "/" << ray.origin[1] << "/" << ray.origin[2] << std::endl;
+    // std::cerr << "Ray Direction " << ray.direction[0] << "/" << ray.direction[1] << "/" << ray.direction[2] << std::endl;
+    // std::cerr << "Plane Origin " << _origin[0] << "/" << _origin[1] << "/" << _origin[2] << std::endl;
+    // std::cerr << "Denominator " << denominator << std::endl;
+    // std::cerr << "Ray time " << t << std::endl;
+
+    return ray.origin + t * ray.direction;
+}
+
 }

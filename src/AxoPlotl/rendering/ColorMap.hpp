@@ -65,6 +65,8 @@ public:
 
     void set_rainbow();
 
+    void set_redgreenblue();
+
     void update(const std::vector<f16>& _data);
 
     void reverse();

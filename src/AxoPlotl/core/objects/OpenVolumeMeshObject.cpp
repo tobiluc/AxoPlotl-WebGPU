@@ -18,7 +18,6 @@ OpenVolumeMeshObject::OpenVolumeMeshObject(
     :
     ObjectBase(_scene, ""),
     mesh_(std::make_shared<VolMesh>(std::move(_mesh))),
-    buffers_(mesh_),
     filepath_(_filepath)
 {
     this->name_ = _filepath.has_value()?
@@ -35,7 +34,7 @@ OpenVolumeMeshObject::OpenVolumeMeshObject(
 
 bool OpenVolumeMeshObject::on_mouse_just_pressed(const Picker::Pixel& _p, const Mouse::Button _button)
 {
-    const auto& device = scene()->app()->render_context().device;
+    const auto& device = scene().app().render_context().device;
     switch (pick_mode_)
     {
         case PickMode::PROP_VIS:
@@ -148,7 +147,7 @@ void OpenVolumeMeshObject::draw_info_ui()
 void OpenVolumeMeshObject::set_mesh_region_from_selected_prop()
 {
     if (!prop_vis_.has_prop_selected()) {return;}
-    const auto& device = scene()->app()->render_context().device;
+    const auto& device = scene().app().render_context().device;
     auto p = prop_vis_.selected_prop_info().value();
     switch (p.entity_type) {
     case OpenVolumeMesh::EntityType::Vertex:
@@ -248,7 +247,7 @@ void OpenVolumeMeshObject::set_mesh_region_from_selected_prop()
 
 void OpenVolumeMeshObject::draw_selected_ui()
 {
-    const auto& render_context = scene()->app()->render_context();
+    const auto& render_context = scene().app().render_context();
     const auto& device = render_context.device;
 
     if (ImGui::BeginTabBar("##xx"))
@@ -517,10 +516,10 @@ void OpenVolumeMeshObject::init()
 
 void  OpenVolumeMeshObject::on_mesh_update()
 {
-    const auto& render_context = scene()->app()->render_context();
+    const auto& render_context = scene().app().render_context();
     const wgpu::Device& device = render_context.device;
     if (!device) {return;}
-    buffers_.create_buffers(device);
+    buffers_.create_buffers(mesh(), device);
     renderers_.init(id(), buffers_, render_context);
 }
 
@@ -544,8 +543,8 @@ void OpenVolumeMeshObject::render(
     };
     const auto& mvp_mat = _proj * modelview;
 
-    renderers_.set_directional_light(scene()->directional_light);
-    renderers_.render(_render_pass, mvp, _view_size, scene()->app()->picked_pixel().entity);
+    renderers_.set_directional_light(scene().directional_light);
+    renderers_.render(_render_pass, mvp, _view_size, scene().app().picked_pixel().entity);
 }
 
 void OpenVolumeMeshObject::draw_viewport_ui()
@@ -554,9 +553,9 @@ void OpenVolumeMeshObject::draw_viewport_ui()
     //--------------
     // Pick Popup
     //--------------
-    const auto& picked_pixel = scene()->app()->picked_pixel();
+    const auto& picked_pixel = scene().app().picked_pixel();
     if (picked_pixel.entity.object_id == id() && begin_popup()) {
-        const auto& device = scene()->app()->render_context().device;
+        const auto& device = scene().app().render_context().device;
 
         if (pick_mode_ == PickMode::PROP_VIS) {
             prop_vis_.draw_picked_properties_ui(mesh(), picked_pixel);
@@ -610,7 +609,7 @@ bool OpenVolumeMeshObject::visualize_property(
     std::optional<OVM::EntityType> _entity_type,
     std::optional<std::string> _type_name)
 {
-    const auto& render_context = scene_->app()->render_context();
+    const auto& render_context = scene_->app().render_context();
     return prop_vis_.visualize_property(
         id(), mesh(), buffers_, render_context, renderers_,
         _property_name, _entity_type, _type_name);

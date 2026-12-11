@@ -20,8 +20,7 @@ public:
     TetObject(
         internal::Scene* _scene) :
         ObjectBase(_scene, ""),
-        mesh_(std::make_shared<VolMesh>(VolMesh())),
-        mesh_data_(mesh_)
+        mesh_(std::make_shared<VolMesh>(VolMesh()))
     {
         this->name_ = "Tet " + std::to_string(id());
         OVM::VH vh0 = mesh_->add_vertex(OVMVec3(0,0,0));

@@ -64,6 +64,7 @@ add_library(AxoPlotlCore
     AxoPlotl/rendering/PickingTextureVis.cpp
     AxoPlotl/core/mesh/VolMeshBits.cpp
     AxoPlotl/gui/cursors.cpp
+    AxoPlotl/core/gizmos/TranslateGizmo.cpp
 )
 add_library("AxoPlotl::AxoPlotlCore" ALIAS AxoPlotlCore)
 
@@ -133,6 +134,7 @@ target_compile_definitions(AxoPlotlCore PUBLIC
 AXOPLOTL_FONTS_DIR="${AXOPLOTL_ROOT_DIR}/assets/fonts/"
 AXOPLOTL_SHADERS_DIR="${AXOPLOTL_ROOT_DIR}/assets/shaders/"
 AXOPLOTL_IMAGES_DIR="${AXOPLOTL_ROOT_DIR}/assets/images/"
+AXOPLOTL_MODELS_DIR="${AXOPLOTL_ROOT_DIR}/assets/meshes/"
 )
 
 if (XCODE)

@@ -350,9 +350,10 @@ void Application::frame_tick()
         //------------------
         // Click to Pick
         //------------------
+        const auto just_released = Mouse::get_button_just_released();
         const auto just_pressed = Mouse::get_button_just_pressed();
         const auto down = Mouse::get_button_down();
-        if ((just_pressed.has_value() || down.has_value()) && !popup_open_ && viewport().hovered())
+        if (!popup_open_ && viewport().hovered())
         {
             const auto pos = viewport().mouse_to_local();
 
@@ -365,14 +366,28 @@ void Application::frame_tick()
                     pos->y
                 );
                 if (res.success && picker_.pixel().entity.object_id < UINT32_MAX) {
+                    mouse_world_position_ = picker_.pixel().position;
                     if (auto obj = scene().get_object(picker_.pixel().entity.object_id)) {
                         if (just_pressed.has_value()) {
                             obj->on_mouse_just_pressed(res.pixel, just_pressed.value());
                         } else if (down.has_value()) {
                             obj->on_mouse_down(res.pixel, down.value());
+                        } else if (just_released.has_value()) {
+                            obj->on_mouse_just_released(res.pixel, just_released.value());
                         }
                     }
                 }
+            }
+        }
+
+        // Compute the current mouse world position if NOT on an object
+        if (picker_.pixel().entity.object_id == UINT32_MAX) {
+            const auto& p = scene().camera().mouse_plane_intersection(
+                viewport_.size(),
+                {Mouse::position()[0],Mouse::position()[1]},
+                picker_.valid_pixel().position);
+            if (p.has_value()) {
+                mouse_world_position_ = *p;
             }
         }
 

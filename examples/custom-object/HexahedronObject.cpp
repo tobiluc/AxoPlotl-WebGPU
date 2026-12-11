@@ -69,7 +69,7 @@ void HexObject::init()
 {
     const wgpu::Device& device = scene()->app()->render_context().device;
 
-    mesh_data_.create_buffers(device);
+    mesh_data_.create_buffers(mesh_, device, VolMeshBuffers::INIT_CELL_BUFFERS);
 
     renderers_.init(id(), mesh_data_, scene()->app()->render_context());
     renderers_.cell_renderer().cell_scale() = 1;

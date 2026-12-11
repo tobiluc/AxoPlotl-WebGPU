@@ -8,7 +8,6 @@ namespace AxoPlotl::internal
 class VolMeshBits
 {
  private:
-    std::shared_ptr<VolMesh> mesh_;
     BitBufferData vertex_bits_;
     BitBufferData edge_bits_;
     BitBufferData face_bits_;
@@ -16,15 +15,9 @@ class VolMeshBits
     wgpu::Device device_;
 
 public:
-    VolMeshBits(std::shared_ptr<VolMesh> _mesh) :
-        mesh_(std::move(_mesh)),
-        vertex_bits_(mesh_->n_vertices()),
-        edge_bits_(mesh_->n_edges()),
-        face_bits_(mesh_->n_faces()),
-        cell_bits_(mesh_->n_cells())
-    {
-        // size_t n = vertex_bits_.data().size() + edge_bits_.data().size() + face_bits_.data().size() + cell_bits_.data().size();
-    }
+    VolMeshBits() {}
+
+    void resize(const VolMeshEntityCounts& _sizes);
 
     void create_buffers(wgpu::Device _device);
 

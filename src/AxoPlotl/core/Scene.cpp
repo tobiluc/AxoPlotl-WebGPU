@@ -1,4 +1,5 @@
 #include "Scene.hpp"
+#include "AxoPlotl/core/gizmos/TranslateGizmo.hpp"
 #include "AxoPlotl/io/file_access.hpp"
 #include <AxoPlotl/core/Application.hpp>
 #include <fstream>
@@ -21,6 +22,13 @@ void Scene::init()
     m[1] = {0,1,0,1};
     m[2] = {0,0,1,1};
     unit_frame_renderer_.update_matrix_data({m});
+
+    auto tg = this->add_object<TranslateGizmo>();
+    tg->visible() = false;
+
+    VolMesh temp;
+    temp.add_vertex({0,0,0});
+    // mouse_obj_ = this->add_mesh(temp).get();
 }
 
 void Scene::delete_objects()
@@ -30,14 +38,15 @@ void Scene::delete_objects()
 
 std::shared_ptr<OpenVolumeMeshObject> Scene::add_mesh(const std::filesystem::path& _path)
 {
-    auto rr = io::read_mesh(_path);
+    VolMesh mesh;
+    auto rr = io::read_mesh(_path, mesh);
     if (rr.status != io::ReadMeshStatus::OK) {
         if (rr.error_msg.has_value()) {
             std::cerr << *(rr.error_msg) << std::endl;
         }
         return nullptr;
     }
-    return add_object<OpenVolumeMeshObject>(std::move(rr.mesh), _path);
+    return add_object<OpenVolumeMeshObject>(std::move(mesh), _path);
 }
 
 void Scene::update(float _dt)
@@ -45,6 +54,8 @@ void Scene::update(float _dt)
     if (app_->viewport().hovered()) {
         camera_.process_input(_dt);
     }
+
+    // mouse_obj_->transform() = glm::translate(Mat4x4(1), app().mouse_world_position());
 
     // Update Scene Objects
     for (const auto& obj : objects_) {
@@ -73,7 +84,7 @@ void Scene::fixed_update(float _dt)
     // Remove deleted objects
     // This is deferred to avoid buffers being destroyed
     // before the command buffer is submitted
-    app()->call_deferred([this]() {
+    app().call_deferred([this]() {
         objects_.erase(
             std::remove_if(objects_.begin(), objects_.end(), [&](const std::shared_ptr<ObjectBase>& _obj) {
                 return _obj->deleted();

@@ -16,7 +16,7 @@ void SegmentObject::render(
 {
     if (deleted() || !visible()) {return;}
 
-    renderer_.directional_light() = scene()->directional_light;
+    renderer_.directional_light() = scene().directional_light;
 
     const auto& mvp = MVP{
         .model=transform_,
@@ -44,7 +44,7 @@ void SegmentObject::draw_selected_ui()
     changed |= ImGui::InputFloat3("A", input_[0].data());
     changed |= ImGui::InputFloat3("B", input_[1].data());
     if (changed) {
-        scene()->app()->render_context().queue.writeBuffer(
+        scene().app().render_context().queue.writeBuffer(
             mesh_data_.vertices_positions.buffer,
             0,
             input_.data(),
@@ -58,10 +58,10 @@ void SegmentObject::init()
     // std::vector<ColoredCellRenderer::Position> positions = {
     //     {0,0,0,1}, {1,1,1,1}
     // };
-    // vertex_position_buffer_ = internal::create_position_buffer(scene()->app()->gpu_context().device, positions);
-    mesh_data_.create_buffers(scene()->app()->render_context().device,
+    // vertex_position_buffer_ = internal::create_position_buffer(scene().app().gpu_context().device, positions);
+    mesh_data_.create_buffers(*mesh_, scene().app().render_context().device,
                 VolMeshBuffers::Flag::INIT_EDGE_BUFFERS);
-    renderer_.init(id(), scene()->app()->render_context(), mesh_data_.vertices_positions, mesh_data_.halfedges_instances);
+    renderer_.init(id(), scene().app().render_context(), mesh_data_.vertices_positions, mesh_data_.halfedges_instances);
     renderer_.update_property_data({{1,1,1,1}}); // white
 }
 

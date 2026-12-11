@@ -16,7 +16,7 @@ void TetObject::render(
     if (deleted() || !visible()) {return;}
 
     const auto& mvp = (_proj * _view) * transform_;
-    renderer_.directional_light() = scene()->directional_light;
+    renderer_.directional_light() = scene().directional_light;
 
     renderer_.render(_view_size, _render_pass, mvp);
 }
@@ -48,7 +48,7 @@ void TetObject::draw_selected_ui()
     changed |= ImGui::InputFloat3("C", input_[2].data());
     changed |= ImGui::InputFloat3("D", input_[3].data());
     if (changed) {
-        scene()->app()->render_context().queue.writeBuffer(
+        scene().app().render_context().queue.writeBuffer(
             mesh_data_.vertices_positions.buffer,
             0,
             input_.data(),
@@ -59,19 +59,18 @@ void TetObject::draw_selected_ui()
 
 void TetObject::init()
 {
-    const wgpu::Device& device = scene()->app()->render_context().device;
+    const wgpu::Device& device = scene().app().render_context().device;
 
-    mesh_data_.create_buffers(device,
+    mesh_data_.create_buffers(*mesh_, device,
         VolMeshBuffers::Flag::INIT_CELL_BUFFERS);
 
     renderer_.init(
-        id(), scene()->app()->render_context(),
+        id(), scene().app().render_context(),
         mesh_data_.vertices_positions,
         mesh_data_.cells_indices,
         mesh_data_.cells_centers,
         mesh_data_.halffaces_normals,
         mesh_data_.mesh_bits.c_bits());
-    renderer_.update_property_data({{1,1,1,1}}); // white
     renderer_.cell_scale() = 1;
 }
 

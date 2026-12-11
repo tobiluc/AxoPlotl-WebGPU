@@ -35,5 +35,11 @@ struct ViewSize
         width = static_cast<uint32_t>(std::max(_v[0],1.0f));
         height = static_cast<uint32_t>(std::max(_v[1],1.0f));
     }
+    Vec2 ndc(float _x, float _y) const {
+        return {
+            std::clamp((2.0*_x)/width - 1.0, -1.0, 1.0),
+            std::clamp(1.0-(2.0*_y)/height, -1.0, 1.0)
+        };
+    }
 };
 }

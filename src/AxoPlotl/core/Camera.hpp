@@ -85,7 +85,22 @@ public:
 
     void set_orientation(const Quat& _q) {orientation_ = glm::normalize(_q);}
 
+    void lock() {locked_ = true;}
+
+    void unlock() {locked_ = false;}
+
     void orient_up(const Vec3& _up = UP);
+
+    struct Ray{Vec3 origin; Vec3 direction;};
+
+    Ray get_ray(const ViewSize& _viewsize, const Vec2& _ndc) const;
+
+    struct Plane{Vec3 origin; Vec3 normal;};
+
+    std::optional<Vec3> mouse_plane_intersection(
+        const ViewSize& _view_size,
+        const Vec2& _mouse_pos,
+        const Vec3& _origin) const;
 
     NLOHMANN_DEFINE_TYPE_INTRUSIVE(Camera,
         orbit_sensitivity_, zoom_sensitivity_,

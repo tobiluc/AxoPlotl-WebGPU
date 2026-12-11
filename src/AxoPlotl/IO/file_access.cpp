@@ -10,10 +10,12 @@
 namespace AxoPlotl
 {
 
-io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
+io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path, VolMesh& _mesh)
 {
     io::ReadMeshResult res;
     res.status = ReadMeshStatus::READ_ERROR;
+
+    _mesh.clear();
 
     //---------------------
     // RapidOBJ
@@ -22,7 +24,7 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
     if (_path.extension() == ".obj") {
         const auto& robj = rapidobj::ParseFile(_path);
         if (!robj.error) {
-            rapidobj_to_openvolumemesh(robj, res.mesh);
+            rapidobj_to_openvolumemesh(robj, _mesh);
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::OBJ;
         } else {
@@ -38,7 +40,7 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
     if (_path.extension() == ".ply") {
         try {
             happly::PLYData plyIn(_path);
-            happly_to_openvolumemesh(plyIn, res.mesh);
+            happly_to_openvolumemesh(plyIn, _mesh);
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::PLY;
         } catch (std::runtime_error& _err) {
@@ -53,7 +55,7 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
     if (_path.extension() == ".ovmb") {
         auto codecs = OVM::IO::g_default_property_codecs;
         OVM::IO::register_glm_codecs(codecs);
-        auto ovmb_rr = OVM::IO::ovmb_read(_path.c_str(), res.mesh, OVM::IO::ReadOptions(), codecs);
+        auto ovmb_rr = OVM::IO::ovmb_read(_path.c_str(), _mesh, OVM::IO::ReadOptions(), codecs);
         if (ovmb_rr == OVM::IO::ReadResult::Ok) {
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::OVM;
@@ -63,7 +65,7 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
         return res;
     } else if (_path.extension() == ".ovm") {
         OVM::IO::FileManager fm;
-        if (fm.readFile(_path, res.mesh)) {
+        if (fm.readFile(_path, _mesh)) {
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::OVM;
         } else {
@@ -72,7 +74,7 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
         return res;
     } else if (_path.extension() == ".vtk") {
         OVM::Reader::VtkColorReader fm;
-        if (fm.readFile(_path, res.mesh, true, true)) {
+        if (fm.readFile(_path, _mesh, true, true)) {
             res.status = ReadMeshStatus::OK;
             res.format = MeshFormat::VTK;
         } else {
@@ -96,7 +98,7 @@ io::ReadMeshResult io::read_mesh(const std::filesystem::path& _path)
     opt += OpenMesh::IO::Options::VertexTexCoord;
     opt += OpenMesh::IO::Options::Custom;
     if (OpenMesh::IO::read_mesh(mesh, _path, opt)) {
-        openmesh_to_openvolumemesh(mesh, res.mesh);
+        openmesh_to_openvolumemesh(mesh, _mesh);
         res.status = ReadMeshStatus::OK;
         res.format = MeshFormat::OM;
     } else {

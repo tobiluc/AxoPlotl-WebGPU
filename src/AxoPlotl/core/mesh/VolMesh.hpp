@@ -20,4 +20,17 @@ template<> auto inline mesh_entities<OVM::Entity::Edge>(const VolMesh& _mesh) {r
 template<> auto inline mesh_entities<OVM::Entity::HalfEdge>(const VolMesh& _mesh) {return _mesh.halfedges();}
 template<> auto inline mesh_entities<OVM::Entity::Cell>(const VolMesh& _mesh) {return _mesh.cells();}
 
+struct VolMeshEntityCounts {
+    size_t n_vertices;
+    size_t n_edges;
+    size_t n_faces;
+    size_t n_cells;
+    VolMeshEntityCounts(const VolMesh& _mesh) : 
+        n_vertices(_mesh.n_vertices()),
+        n_edges(_mesh.n_edges()),
+        n_faces(_mesh.n_faces()),
+        n_cells(_mesh.n_cells())
+    {}
+};
+
 }

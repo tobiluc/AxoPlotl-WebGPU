@@ -3,6 +3,14 @@
 namespace AxoPlotl::internal
 {
 
+void VolMeshBits::resize(const VolMeshEntityCounts& _sizes)
+{
+    vertex_bits_.resize(_sizes.n_vertices);
+    edge_bits_.resize(_sizes.n_edges);
+    face_bits_.resize(_sizes.n_faces);
+    cell_bits_.resize(_sizes.n_cells);
+}
+
 void VolMeshBits::create_buffers(wgpu::Device _device)
 {
     this->device_ = _device;

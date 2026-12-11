@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AxoPlotl/rendering/wgpu_commons.hpp"
+#include "AxoPlotl/utils/ViewSize.hpp"
 #include <AxoPlotl/core/AxoPlotl_fwd.hpp>
 #include <AxoPlotl/typedefs/glm.hpp>
 #include <webgpu/webgpu.hpp>
@@ -77,6 +78,7 @@ private:
     wgpu::Buffer buffer_;
     wgpu::Device device_;
     Pixel pixel_;
+    Pixel last_valid_pixel_;
 
 public:
     Picker() {};
@@ -100,6 +102,7 @@ public:
         float _x, float _y);
 
     const Picker::Pixel& pixel() const {return pixel_;}
+    const Picker::Pixel& valid_pixel() const {return last_valid_pixel_;}
     void set_empty_pixel() {pixel_ = Pixel{};}
 };
 

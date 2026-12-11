@@ -172,6 +172,16 @@ void ColorMap::set_rainbow()
     name_ = "Rainbow";
 }
 
+void ColorMap::set_redgreenblue()
+{
+    set_gradient({
+        {1.0f, 0.0f, 0.0f},
+        {0.0f, 1.0f, 0.0f},
+        {0.0f, 0.0f, 1.0f}
+    });
+    name_ = "RGB";
+}
+
 void ColorMap::create(wgpu::Device _device)
 {
     device_ = _device;

@@ -22,13 +22,13 @@ enum class ReadMeshStatus {
 
 struct ReadMeshResult
 {
-    VolMesh mesh;
     ReadMeshStatus status = ReadMeshStatus::READ_ERROR;
     std::optional<std::string> error_msg = std::nullopt;
     MeshFormat format;
 };
 
 ReadMeshResult read_mesh(
-    const std::filesystem::path& _path);
+    const std::filesystem::path& _path,
+    VolMesh& _mesh);
 
 }

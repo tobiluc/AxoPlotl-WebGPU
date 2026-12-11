@@ -14,6 +14,14 @@ void ObjectBase::draw_info_ui() {}
 
 void ObjectBase::draw_viewport_ui() {}
 
+void ObjectBase::draw_settings_ui() {}
+
+void ObjectBase::draw_selected_ui() {}
+
+bool ObjectBase::on_mouse_just_released(const Picker::Pixel& _p, const Mouse::Button _button) {
+    return false;
+}
+
 bool ObjectBase::on_mouse_just_pressed(const Picker::Pixel& _p, const Mouse::Button _button) {
     return false;
 }   

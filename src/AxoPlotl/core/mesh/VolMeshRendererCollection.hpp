@@ -16,6 +16,9 @@ private:
     Matrix3x3Renderer mat3x3_renderer_;
 
 public:
+
+    ~VolMeshRendererCollection() {cleanup();}
+
     template<typename EntityTag>
     auto& entity_renderer();
     template<> auto& entity_renderer<OVM::Entity::Cell>() {return cell_renderer_;}

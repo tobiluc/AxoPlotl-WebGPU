@@ -19,11 +19,12 @@ class ObjectBase
 friend class DebugPlugin;
 
 public:
-    ObjectBase(internal::Scene* _scene, std::string _name) :
+    ObjectBase(internal::Scene* _scene, std::string _name, bool _internal = false) :
         id_(++id_counter_),
         scene_(_scene),
         name_(_name),
-        transform_(1)
+        transform_(1),
+        internal_(_internal)
     {}
 
     virtual ~ObjectBase() = default;
@@ -34,10 +35,12 @@ public:
 
     virtual void recompute_bounding_box() = 0;
 
-    void update(float _dt);
+    virtual void update(float _dt);
 
-    void fixed_update(float _dt);
+    virtual void fixed_update(float _dt);
     
+    virtual bool on_mouse_just_released(const Picker::Pixel& _p, const Mouse::Button _button);
+
     virtual bool on_mouse_just_pressed(const Picker::Pixel& _p, const Mouse::Button _button);
 
     virtual bool on_mouse_down(const Picker::Pixel& _p, const Mouse::Button _button);
@@ -52,9 +55,9 @@ public:
 
     virtual void draw_info_ui();
 
-    virtual void draw_settings_ui() = 0;
+    virtual void draw_settings_ui();
 
-    virtual void draw_selected_ui() = 0;
+    virtual void draw_selected_ui();
 
     const BoundingBox& bounding_box() const {return bbox_;}
 
@@ -68,7 +71,7 @@ public:
 
     bool& visible() {return visible_;}
 
-    const Scene* scene() const {return scene_;}
+    const Scene& scene() const {return *scene_;}
 
     bool draw_name_input_ui();
 
@@ -77,6 +80,8 @@ public:
     bool is_internal() const {
         return internal_;
     }
+
+    Mat4x4& transform() {return transform_;}
 
 private:
     int id_;
@@ -91,7 +96,7 @@ protected:
     bool deleted_ = false;
     bool target_ = false;
     bool visible_ = true;
-    bool internal_ = false;
+    const bool internal_ = false;
 
     /// Request a Popup
     void request_popup();

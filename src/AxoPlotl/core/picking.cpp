@@ -141,11 +141,8 @@ Picker::PixelRequestResult Picker::request_pixel(
     // Get x and y components of Normalized Device Coordinates
     _x -= 0; // topleft of vieport is origin since docking rework
     _y -= 0;
-    context.pick_pixel.ndc = {
-        std::clamp((2.0*_x)/context.scene_size.width - 1.0, -1.0, 1.0),
-        std::clamp(1.0-(2.0*_y)/context.scene_size.height, -1.0, 1.0),
-        0
-    };
+    const auto& ndc = context.scene_size.ndc(_x, _y);
+    context.pick_pixel.ndc = {ndc[0], ndc[1], 0};
 
     WGPUBufferMapCallbackInfo callback_info;
     callback_info.callback = on_buffer_mapped;
@@ -172,6 +169,7 @@ Picker::PixelRequestResult Picker::request_pixel(
 
     bool changed_entity = this->pixel_.entity != context.pick_pixel.entity;
     this->pixel_ = context.pick_pixel;
+    if (this->pixel_.entity.object_id != UINT32_MAX) {last_valid_pixel_ = pixel_;}
     return PixelRequestResult{.pixel = pixel_, .changed_entity = changed_entity, .success = true};
 }
 

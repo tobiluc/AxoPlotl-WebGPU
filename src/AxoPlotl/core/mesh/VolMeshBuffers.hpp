@@ -26,6 +26,9 @@ public:
     };
     using Flags = uint32_t;
     static constexpr Flags default_flags = UINT32_MAX;
+    static constexpr bool has_flag(const Flags& _flags, const Flag& _flag) {
+        return (_flags & _flag) == _flag;
+    }
 
     struct HalfEdgeInstance {
         uint32_t vh0; // used to lookup position
@@ -48,10 +51,7 @@ private:
     Flags flags_;
 
 public:
-    VolMeshBuffers(std::shared_ptr<VolMesh> _mesh) :
-        mesh(std::move(_mesh)),
-        mesh_bits(mesh)
-    {};
+    VolMeshBuffers() {};
 
     VolMeshBuffers(const VolMeshBuffers&) = delete;
     VolMeshBuffers& operator=(const VolMeshBuffers&) = delete;
@@ -60,16 +60,11 @@ public:
         return initialized_;
     }
 
-    Position position(OVM::VH _vh) const {
-        const auto& p = mesh->point(_vh);
-        return Position(p[0], p[1], p[2], 1);
-    }
-
     void create_buffers(
+        const VolMesh& _mesh,
         const wgpu::Device& _device,
         const Flags& _flags = default_flags);
 
-    std::shared_ptr<VolMesh> mesh;
     VolMeshBits mesh_bits;
     BufferData<Position> vertices_positions;
     BufferData<Position> edges_centers;

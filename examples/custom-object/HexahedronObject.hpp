@@ -39,8 +39,7 @@ public:
     HexObject(
         internal::Scene* _scene) :
         ObjectBase(_scene, ""),
-        mesh_(create_hex()),
-        mesh_data_(std::make_shared<VolMesh>(mesh_))
+        mesh_(create_hex())
     {
         this->name_ = "Hex " + std::to_string(id());
     }
