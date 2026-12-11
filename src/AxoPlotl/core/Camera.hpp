@@ -49,6 +49,10 @@ private:
 
     bool use_ortho_ = false;
 
+    enum Controls : int {
+        DEFAULT, BLENDER
+    } controls_ = Controls::DEFAULT;
+
 public:
     Camera();
 
@@ -85,9 +89,7 @@ public:
 
     void set_orientation(const Quat& _q) {orientation_ = glm::normalize(_q);}
 
-    void lock() {locked_ = true;}
-
-    void unlock() {locked_ = false;}
+    bool& locked() {return locked_;}
 
     void orient_up(const Vec3& _up = UP);
 

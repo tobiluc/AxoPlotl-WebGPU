@@ -202,6 +202,18 @@ bool Camera::draw_settings_ui()
 
     changed |= ImGui::Checkbox("Orthographic", &use_ortho_);
 
+    // Choose Controls
+    static const char* ctrls[]{"Default", "Blender"};
+    int ctrl = static_cast<int>(controls_);
+    if (ImGui::Combo("Controls", &ctrl, ctrls, 2)) {
+        controls_ = static_cast<Controls>(ctrl);
+        switch (controls_) {
+        case DEFAULT: set_default_controls(); break;
+        case BLENDER: set_blender_controls(); break;
+        default: break;
+        }
+    }
+
     changed |= gui::InputSlider(
         "Smoothness", &smoothness_,
         gui::InputSliderOptions{.step=0.1f, .min=0.01f, .max=2.0f});
