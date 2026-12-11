@@ -450,7 +450,7 @@ public:
                     show_prop_list.operator()<OVM::Entity::HalfFace>(hfh);
                     ImGui::EndTabItem();
                 }
-                if (ImGui::BeginTabItem("Cell")) {
+                if (ch.is_valid() && ImGui::BeginTabItem("Cell")) {
                     ImGui::Text("Cell(%i)", ch.idx());
                     show_prop_list.operator()<OVM::Entity::Cell>(ch);
                     ImGui::EndTabItem();

@@ -37,7 +37,6 @@ protected:
 
     wgpu::Buffer origin_position_buffer_;
     Matrix3x3Renderer unit_frame_renderer_;
-    // OpenVolumeMeshObject* mouse_obj_;
 
     Camera camera_;
 

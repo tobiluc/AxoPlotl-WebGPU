@@ -23,12 +23,8 @@ void Scene::init()
     m[2] = {0,0,1,1};
     unit_frame_renderer_.update_matrix_data({m});
 
-    auto tg = this->add_object<TranslateGizmo>();
-    tg->visible() = false;
-
-    VolMesh temp;
-    temp.add_vertex({0,0,0});
-    // mouse_obj_ = this->add_mesh(temp).get();
+    // auto tg = this->add_object<TranslateGizmo>();
+    // tg->visible() = false;
 }
 
 void Scene::delete_objects()

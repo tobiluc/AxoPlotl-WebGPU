@@ -111,7 +111,7 @@ public:
         fov_,
         use_ortho_,
         orbit_center_, orbit_distance_,
-        orientation_
+        orientation_, controls_
     );
 };
 
