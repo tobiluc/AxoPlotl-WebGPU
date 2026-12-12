@@ -4,6 +4,7 @@
 #include <AxoPlotl/Config.hpp>
 #include <AxoPlotl/tools/tools.hpp>
 #include <AxoPlotl/gui/fonts.hpp>
+#include <AxoPlotl/rendering/renderers/renderers.hpp>
 
 namespace AxoPlotl
 {

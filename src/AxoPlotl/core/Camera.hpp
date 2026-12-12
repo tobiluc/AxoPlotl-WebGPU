@@ -77,7 +77,11 @@ public:
 
     bool draw_settings_ui();
 
-    float& orbit_distance() {return orbit_distance_;}
+    void set_orbit_distance(float _dist) {
+        if (_dist <= 0) {return;}
+        t_orbit_distance_ = _dist;
+        orbit_distance_ = t_orbit_distance_;
+    }
 
     float& near_plane() {return near_plane_;}
 
@@ -87,7 +91,10 @@ public:
 
     Vec3 eye_position() const;
 
-    void set_orientation(const Quat& _q) {orientation_ = glm::normalize(_q);}
+    void set_orientation(const Quat& _q) {
+        t_orientation_ = glm::normalize(_q);
+        orientation_ = t_orientation_;
+    }
 
     bool& locked() {return locked_;}
 

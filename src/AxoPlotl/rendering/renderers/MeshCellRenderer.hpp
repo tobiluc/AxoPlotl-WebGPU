@@ -69,7 +69,7 @@ public:
     void render(
         const ViewSize& _size,
         wgpu::RenderPassEncoder _render_pass,
-        const Mat4x4& _mvp,
+        const MVP& _mvp,
         const Picker::Entity& _selected_entity = Picker::Entity());
 
     void configure_like(const MeshCellRenderer& _r) {

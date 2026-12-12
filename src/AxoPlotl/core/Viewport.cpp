@@ -221,11 +221,10 @@ bool Viewport::draw_ui(
     resize(_device, _color_format, full_size);
 
     // Dawn C++ handle -> raw WebGPU handle.
-    const WGPUTextureView raw_view =
-        static_cast<WGPUTextureView>(resources_.color_view_);
+    const WGPUTextureView raw_view = static_cast<WGPUTextureView>(resources_.color_view_);
+    const ImTextureID texture_id = (ImTextureID)(intptr_t)raw_view;
 
-    const ImTextureID texture_id =
-        (ImTextureID)(intptr_t)raw_view;
+    const ImVec2 image_pos = ImGui::GetCursorScreenPos();
 
     ImGui::Image(
         ImTextureRef(texture_id),
@@ -233,6 +232,12 @@ bool Viewport::draw_ui(
         ImVec2(0.0f, 0.0f),
         ImVec2(1.0f, 1.0f)
         );
+
+    // Inject custom UI
+    ImDrawList* draw_list = ImGui::GetWindowDrawList();
+    for (const auto& callback : callbacks_) {
+        callback(draw_list, image_pos);
+    }
 
     image_min_ = ImGui::GetItemRectMin();
     image_size_ = ImGui::GetItemRectSize();

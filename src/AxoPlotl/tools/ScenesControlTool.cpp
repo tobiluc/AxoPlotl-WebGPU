@@ -57,7 +57,7 @@ InspectorTool ScenesControlTool()
                 }
 
                 if (ImGui::CollapsingHeader(ICON_FA_PALETTE " Misc.")) {
-                    ImGui::ColorEdit3("Background", scene->settings.clear_color);
+                    ImGui::ColorEdit3("Background", &scene->settings.clear_color[0]);
                     ImGui::Checkbox("Axis Cross", &scene->settings.show_axis_cross);
                     ImGui::Checkbox("Orbit Cross", &scene->settings.show_orbit_target_cross);
                     ImGui::Checkbox("Zoom to New Object", &scene->settings.zoom_to_new_object);

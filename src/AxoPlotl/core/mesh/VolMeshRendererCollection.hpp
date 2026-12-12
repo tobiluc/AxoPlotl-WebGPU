@@ -113,8 +113,8 @@ public:
     {
         const auto& mvp_mat = _mvp.modelviewproj();
 
-        cell_renderer_.render(_size, _render_pass, mvp_mat, _selected_entity);
-        face_renderer_.render(_size, _render_pass, mvp_mat, _selected_entity);
+        cell_renderer_.render(_size, _render_pass, _mvp, _selected_entity);
+        face_renderer_.render(_size, _render_pass, _mvp, _selected_entity);
         edge_renderer_.render(_size, _render_pass, _mvp, _selected_entity);
         vertex_renderer_.render(_size, _render_pass, _mvp, _selected_entity);
 

@@ -72,6 +72,7 @@ public:
     bool& visible() {return visible_;}
 
     const Scene& scene() const {return *scene_;}
+    Scene& scene() {return *scene_;}
 
     bool draw_name_input_ui();
 

@@ -246,7 +246,6 @@ void Application::frame_tick()
     Mouse::reduce_deltas();
     glfwPollEvents();
     Mouse::update(window_);
-    glfwSetCursorPos(window(), Mouse::position()[0], Mouse::position()[1]);
     GameController::update();
     GameController::update_mouse(window(), time_.delta_time_);
     if (!scene().deleted()) {
