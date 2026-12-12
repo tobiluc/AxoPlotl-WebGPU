@@ -11,7 +11,8 @@ using InspectorCallback = std::function<void(Application*)>;
 
 struct Config
 {
-    bool inspector_enabled_ = true;
+    std::string window_title = "AxoPlotl - WebGPU";
+    bool inspector_enabled = true;
     InspectorCallback inspector_callback = [](Application*){};
     // struct Rendering {
     //     bool headless = false;

@@ -139,7 +139,8 @@ int main()
   };
 
     Config cfg;
-    cfg.inspector_enabled_ = false;
+    cfg.window_title = "AxoPlotl - Snake Demo";
+    cfg.inspector_enabled = false;
     if (!AxoPlotl::AxoPlotl().init(cfg)) {
       std::cerr << "Failed to initialize AxoPlotl" << std::endl;
       return 1;

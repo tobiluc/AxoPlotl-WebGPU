@@ -140,7 +140,7 @@ bool Application::init_glfw()
     glfwInit();
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 
-    window_ = glfwCreateWindow(640, 480, "AxoPlotl - WebGPU", nullptr, nullptr);
+    window_ = glfwCreateWindow(640, 480, config_.window_title.c_str(), nullptr, nullptr);
 
     //-----------
     // Callbacks
@@ -184,6 +184,8 @@ bool Application::init_glfw()
 
 bool Application::init(Config _cfg)
 {
+    this->config_ = _cfg;
+
     // Create Window
     if (state_ != State::UNINITIALIZED) {
         std::cerr << "Calling init() when state is not UNINITIALIZED. Call init() -> run() -> cleanup()" << std::endl;
@@ -192,8 +194,6 @@ bool Application::init(Config _cfg)
     if (!init_glfw()) {return false;}
 
     state_ = State::UNINITIALIZED;
-
-    this->config_ = _cfg;
 
     //------------------
     // Render Context
@@ -451,8 +451,8 @@ void Application::frame_tick()
 
 void Application::run(const std::optional<unsigned long long> _num_ticks)
 {
-    if (state_ != State::INITIALIZED) {
-        std::cerr << "Calling run() when state is not INITIALIZED. Call init() -> run() -> cleanup()" << std::endl;
+    if (state_ != State::INITIALIZED && state_ != State::FINISHED_RUN_OK) {
+        std::cerr << "Calling run() when state is not INITIALIZED or FINISHED_RUN_OK. Call init() -> run() -> cleanup()" << std::endl;
         return;
     }
 
@@ -606,7 +606,7 @@ void Application::draw_main_menu_bar_ui()
         if (ImGui::BeginMenu("Appearance"))
         {
             if (ImGui::BeginMenu("Layout")) {
-                ImGui::Checkbox("Enable Inspector", &config_.inspector_enabled_);
+                ImGui::Checkbox("Enable Inspector", &config_.inspector_enabled);
                 requests_.reset_layout |= ImGui::Button("Reset Layout");
                 ImGui::EndMenu(); //!Inspector Settings
             }
@@ -649,7 +649,7 @@ void Application::draw_main_menu_bar_ui()
 
 void Application::draw_inspector_ui()
 {
-    if (!config_.inspector_enabled_) {return;}
+    if (!config_.inspector_enabled) {return;}
 
     if (!ImGui::Begin("Inspector")) {
         ImGui::End();
@@ -721,7 +721,7 @@ void Application::draw_editor_ui()
 
     // Rebuild the layout when requested.
     if (requests_.reset_layout) {
-        config_.inspector_enabled_ = true;
+        config_.inspector_enabled = true;
         build_default_layout(dockspace_id);
         requests_.reset_layout = false;
     }
