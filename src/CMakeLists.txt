@@ -64,7 +64,7 @@ add_library(AxoPlotlCore
     AxoPlotl/rendering/PickingTextureVis.cpp
     AxoPlotl/core/mesh/VolMeshBits.cpp
     AxoPlotl/gui/cursors.cpp
-    AxoPlotl/core/gizmos/TranslateGizmo.cpp
+    AxoPlotl/input/Gamepad.cpp
 )
 add_library("AxoPlotl::AxoPlotlCore" ALIAS AxoPlotlCore)
 
@@ -131,6 +131,7 @@ target_include_directories(AxoPlotlCore PUBLIC
 # loading certain assets.
 #==================================================
 target_compile_definitions(AxoPlotlCore PUBLIC
+AXOPLOTL_ASSETS_DIR="${AXOPLOTL_ROOT_DIR}/assets/"
 AXOPLOTL_FONTS_DIR="${AXOPLOTL_ROOT_DIR}/assets/fonts/"
 AXOPLOTL_SHADERS_DIR="${AXOPLOTL_ROOT_DIR}/assets/shaders/"
 AXOPLOTL_IMAGES_DIR="${AXOPLOTL_ROOT_DIR}/assets/images/"

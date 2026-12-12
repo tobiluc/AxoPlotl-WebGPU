@@ -8,6 +8,8 @@
 #include <AxoPlotl/core/Application.hpp>
 #include <AxoPlotl/gui/fonts.hpp>
 #include <AxoPlotl/input/Mouse.hpp>
+#include <sstream>
+#include <AxoPlotl/input/Gamepad.hpp>
 
 namespace AxoPlotl::gui
 {
@@ -41,11 +43,16 @@ InspectorTool DebugTool()
         }
     }
 
-    if (ImGui::CollapsingHeader("Mouse"))
+    if (ImGui::CollapsingHeader("Input"))
     {
+        ImGui::SeparatorText("Mouse");
         ImGui::Text("Pos: %f, %f", Mouse::position()[0], Mouse::position()[1]);
         ImGui::Text("dPos: %f, %f", Mouse::position_delta()[0], Mouse::position_delta()[1]);
         ImGui::Text("dScroll: %f, %f", Mouse::scroll()[0], Mouse::scroll()[1]);
+        ImGui::SeparatorText("Gamepad");
+        std::stringstream s;
+        GameController::print_info(s);
+        ImGui::TextWrapped("%s", s.str().c_str());
     }
 
     if (ImGui::CollapsingHeader("Picking Texture"))

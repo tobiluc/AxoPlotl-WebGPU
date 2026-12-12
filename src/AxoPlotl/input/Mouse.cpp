@@ -1,7 +1,5 @@
 #include "Mouse.hpp"
 #include <AxoPlotl/rendering/redraw.hpp>
-#include <imgui.h>
-#include <iostream>
 
 namespace AxoPlotl::internal
 {

@@ -17,12 +17,12 @@ private:
     static bool& button(Button _button, State _state);
     static std::optional<Button> get_button_of_state(State _state);
     static std::optional<State> get_state_of_button(Button _button);
+public:
 
     static void update_position(float x, float y);
     static void press(Button _btn);
     static void release(Button _btn);
 
-public:
     static void update(GLFWwindow* window);
     static void reduce_deltas();
 

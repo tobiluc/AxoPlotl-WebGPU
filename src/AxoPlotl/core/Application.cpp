@@ -1,3 +1,4 @@
+#include "AxoPlotl/input/Gamepad.hpp"
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include "Application.hpp"
 #include "AxoPlotl/gui/fonts.hpp"
@@ -141,6 +142,43 @@ bool Application::init_glfw()
 
     window_ = glfwCreateWindow(640, 480, "AxoPlotl - WebGPU", nullptr, nullptr);
 
+    //-----------
+    // Callbacks
+    //-----------
+    // Handle Resizing
+    glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+    glfwSetWindowUserPointer(window_, this);
+    glfwSetFramebufferSizeCallback(window_, [](GLFWwindow* window, int width, int height) {
+        auto app_ptr = reinterpret_cast<AxoPlotl::Application*>(glfwGetWindowUserPointer(window));
+        if (app_ptr) {
+            app_ptr->on_window_resize(width, height);
+        }
+    });
+
+    // Input
+    glfwSetCursorPosCallback(window_, mouse_callback);
+    glfwSetScrollCallback(window_, scroll_callback);
+    glfwSetMouseButtonCallback(window_, [](GLFWwindow*,int,int,int) {trigger_scene_redraw();});
+    glfwSetKeyCallback(window_, [](GLFWwindow*,int,int,int,int) {trigger_scene_redraw();});
+    glfwSetJoystickCallback(joystick_callback);
+
+    // Drop Callback -> Drag in Files to load them
+    glfwSetDropCallback(window_, [](GLFWwindow* window, int count, const char** paths) {
+
+        auto app_ptr = static_cast<AxoPlotl::Application*>(glfwGetWindowUserPointer(window));
+        if (!app_ptr) {return;}
+
+        for (int i = 0; i < count; ++i) {
+            app_ptr->scene().add_mesh(std::filesystem::path(paths[i]));
+        }
+    });
+
+    GameController::load_gamepad_mappings();
+
+    int major, minor, revision;
+    glfwGetVersion(&major, &minor, &revision);
+    std::cout << "GLFW version: " << major << "." << minor << "." << revision << '\n';
+
     return window_;
 }
 
@@ -156,35 +194,6 @@ bool Application::init(Config _cfg)
     state_ = State::UNINITIALIZED;
 
     this->config_ = _cfg;
-
-    //-----------
-    // Callbacks
-    //-----------
-    // Handle Resizing
-    glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
-    glfwSetWindowUserPointer(window_, this);
-    glfwSetFramebufferSizeCallback(window_, [](GLFWwindow* window, int width, int height) {
-        auto app_ptr = reinterpret_cast<AxoPlotl::Application*>(glfwGetWindowUserPointer(window));
-        if (app_ptr) {
-            app_ptr->on_window_resize(width, height);
-        }
-    });
-
-    glfwSetCursorPosCallback(window_, AxoPlotl::internal::mouse_callback);
-    glfwSetScrollCallback(window_, AxoPlotl::internal::scroll_callback);
-    glfwSetMouseButtonCallback(window_, [](GLFWwindow*,int,int,int) {trigger_scene_redraw();});
-    glfwSetKeyCallback(window_, [](GLFWwindow*,int,int,int,int) {trigger_scene_redraw();});
-
-    // Drop Callback -> Drag in Files to load them
-    glfwSetDropCallback(window_, [](GLFWwindow* window, int count, const char** paths) {
-
-        auto app_ptr = static_cast<AxoPlotl::Application*>(glfwGetWindowUserPointer(window));
-        if (!app_ptr) {return;}
-
-        for (int i = 0; i < count; ++i) {
-            app_ptr->scene().add_mesh(std::filesystem::path(paths[i]));
-        }
-    });
 
     //------------------
     // Render Context
@@ -237,6 +246,9 @@ void Application::frame_tick()
     Mouse::reduce_deltas();
     glfwPollEvents();
     Mouse::update(window_);
+    glfwSetCursorPos(window(), Mouse::position()[0], Mouse::position()[1]);
+    GameController::update();
+    GameController::update_mouse(window(), time_.delta_time_);
     if (!scene().deleted()) {
         scene().update(time_.delta_time_);
         state_ = State::FIXED_UPDATE_TICK;
