@@ -1,5 +1,6 @@
 #include "Mouse.hpp"
 #include <AxoPlotl/rendering/redraw.hpp>
+#include <imgui.h>
 
 namespace AxoPlotl::internal
 {
@@ -44,7 +45,9 @@ std::optional<Mouse::State> Mouse::get_state_of_button(Button _button)
 
 void Mouse::update_position(float x, float y)
 {
-    trigger_scene_redraw();
+    if (x != position_[0] || y != position_[1]) {
+        trigger_scene_redraw();
+    }
     position_delta_[0] = x - position_[0];
     position_delta_[1] = position_[1] - y;
     position_[0] = x;
@@ -54,7 +57,10 @@ void Mouse::update_position(float x, float y)
 void Mouse::press(Button btn)
 {
     const bool was_down = button(btn, State::DOWN);
-    button(btn, State::JUST_PRESSED) = !was_down;
+    if (button(btn, State::JUST_PRESSED) == was_down) {
+        button(btn, State::JUST_PRESSED) = !was_down;
+        trigger_scene_redraw();
+    }
     button(btn, State::DOWN) = true;
     button(btn, State::JUST_RELEASED) = false;
 }
@@ -64,7 +70,10 @@ void Mouse::release(Button btn)
     const bool was_down = button(btn, State::DOWN);
     button(btn, State::JUST_PRESSED) = false;
     button(btn, State::DOWN) = false;
-    button(btn, State::JUST_RELEASED) = was_down;
+    if (button(btn, State::JUST_RELEASED) != was_down) {
+        button(btn, State::JUST_RELEASED) = was_down;
+        trigger_scene_redraw();
+    }
 }
 
 void Mouse::update(GLFWwindow* window)
@@ -113,11 +122,7 @@ const std::array<float,2>& Mouse::position_delta() {return position_delta_;}
 
 void mouse_callback(GLFWwindow* window, double mouse_x, double mouse_y)
 {
-    trigger_scene_redraw();
-    position_delta_[0] = (float)(mouse_x - position_[0]);
-    position_delta_[1] = (float)(position_[1] - mouse_y); // reversed since y-coordinates range from bottom to top
-    position_[0] = (float)mouse_x;
-    position_[1] = (float)mouse_y;
+    Mouse::update_position(mouse_x, mouse_y);
 }
 
 void scroll_callback(GLFWwindow* window, double dx, double dy)

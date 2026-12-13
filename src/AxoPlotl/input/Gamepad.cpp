@@ -91,14 +91,7 @@ void GameController::update_mouse(GLFWwindow* window, int jid, float dt)
     if (x != 0.0f || y != 0.0f) {
         float new_x = Mouse::position()[0] + x * speed * dt;
         float new_y = Mouse::position()[1] + y * speed * dt;
-
-        // Clamp to window boundaries
-        int width, height;
-        glfwGetWindowSize(window, &width, &height);
-
-        new_x = std::clamp(new_x, 0.0f, (float)width);
-        new_y = std::clamp(new_y, 0.0f, (float)height);
-
+        glfwSetCursorPos(window, new_x, new_y);
         Mouse::update_position(new_x, new_y);
     }
 
@@ -111,24 +104,22 @@ void GameController::update_mouse(GLFWwindow* window, int jid, float dt)
     else {Mouse::release(Mouse::Button::RIGHT);}
 
     // Update ImGui cursor position
-    if (ImGui::IsWindowHovered()) {
-        // Put Mouse cursor to where mouse tells it is.
-        ImGui::GetIO().AddMousePosEvent(
-            Mouse::position()[0],
-            Mouse::position()[1]
-        );
+    // Put Mouse cursor to where mouse tells it is.
+    ImGui::GetIO().AddMousePosEvent(
+        Mouse::position()[0],
+        Mouse::position()[1]
+    );
 
-        // Simulate left and right clicks
-        ImGui::GetIO().AddMouseButtonEvent(
-            ImGuiMouseButton_Left,
-            state.buttons[GLFW_GAMEPAD_BUTTON_A] == GLFW_PRESS
-        );
+    // Simulate left and right clicks
+    ImGui::GetIO().AddMouseButtonEvent(
+        ImGuiMouseButton_Left,
+        state.buttons[GLFW_GAMEPAD_BUTTON_A] == GLFW_PRESS
+    );
 
-        ImGui::GetIO().AddMouseButtonEvent(
-            ImGuiMouseButton_Right,
-            state.buttons[GLFW_GAMEPAD_BUTTON_B] == GLFW_PRESS
-        );
-    }
+    ImGui::GetIO().AddMouseButtonEvent(
+        ImGuiMouseButton_Right,
+        state.buttons[GLFW_GAMEPAD_BUTTON_B] == GLFW_PRESS
+    );
 }
 
 std::array<float, 6> GameController::axes(int jid)
@@ -183,13 +174,12 @@ void GameController::print_info(std::ostream& _os)
             int axisCount = 0;
             const float* axes = glfwGetJoystickAxes(jid, &axisCount);
             _os << "Slot " << jid << ": " << glfwGetJoystickName(jid) << std::endl;
-            _os << "Axes: " << axisCount << ", isGamepad: " << glfwJoystickIsGamepad(jid) << std::endl;
+            _os << "Axes: " << axisCount << ", IsGamepad: " << glfwJoystickIsGamepad(jid) << std::endl;
 
             _os
             << "Joystick ID: " << jid << '\n'
             << "Name: " << glfwGetJoystickName(jid) << '\n'
-            << "GUID: " << glfwGetJoystickGUID(jid) << '\n'
-            << "Is gamepad: " << glfwJoystickIsGamepad(jid) << '\n';
+            << "GUID: " << glfwGetJoystickGUID(jid) << '\n';
         }
     }
 }
