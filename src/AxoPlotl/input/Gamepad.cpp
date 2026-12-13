@@ -173,13 +173,10 @@ void GameController::print_info(std::ostream& _os)
         if (glfwJoystickPresent(jid)) {
             int axisCount = 0;
             const float* axes = glfwGetJoystickAxes(jid, &axisCount);
-            _os << "Slot " << jid << ": " << glfwGetJoystickName(jid) << std::endl;
-            _os << "Axes: " << axisCount << ", IsGamepad: " << glfwJoystickIsGamepad(jid) << std::endl;
-
-            _os
-            << "Joystick ID: " << jid << '\n'
-            << "Name: " << glfwGetJoystickName(jid) << '\n'
-            << "GUID: " << glfwGetJoystickGUID(jid) << '\n';
+            _os << "ID " << jid << ": " << glfwGetJoystickName(jid) << std::endl;
+            _os << "GUID: " << glfwGetJoystickGUID(jid) << std::endl;
+            _os << "#AXES: " << axisCount << std::endl;
+            _os << "GAMEPAD?: " << glfwJoystickIsGamepad(jid) << std::endl;
         }
     }
 }
