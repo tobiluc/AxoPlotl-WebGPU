@@ -577,6 +577,23 @@ void Application::draw_main_menu_bar_ui()
     //ImGui::ColorEdit3("Background", clear_color_);
     if (ImGui::BeginMainMenuBar())
     {
+        // AxoPlotl Menu
+        if (ImGui::BeginMenu("AxoPlotl"))
+        {
+            if (ImGui::BeginMenu("Settings")) {
+                if (GameController::connected() && ImGui::BeginMenu("Controller")) {
+                    GameController::draw_settings_ui();
+                    ImGui::EndMenu();
+                }
+                ImGui::EndMenu();
+            }
+            ImGui::Separator();
+            if (ImGui::MenuItem("Close Application", "Alt+F4")) {
+                glfwSetWindowShouldClose(window_, GLFW_TRUE);
+            }
+            ImGui::EndMenu();
+        }
+
         // File menu
         if (ImGui::BeginMenu("File"))
         {
@@ -595,10 +612,6 @@ void Application::draw_main_menu_bar_ui()
                     "SaveSceneDialogKey", "Choose File",
                     "(*.json){.json}",
                     config);
-            }
-            ImGui::Separator();
-            if (ImGui::MenuItem("Close Application", "Alt+F4")) {
-                glfwSetWindowShouldClose(window_, GLFW_TRUE);
             }
             ImGui::EndMenu();
         }

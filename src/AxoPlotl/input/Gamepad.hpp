@@ -11,6 +11,7 @@ class GameController
 {
 public:
 
+    // mirrors glfw Gamepad buttons.
     enum class Button
     {
         A,
@@ -38,6 +39,8 @@ public:
         JUST_RELEASED
     };
 
+    static bool connected();
+
     static bool connected(int jid);
 
     static const char* name(int jid);
@@ -60,6 +63,7 @@ public:
 
     static void print_info(std::ostream& _os = std::cout);
 
+    static bool draw_settings_ui();
 };
 
 void joystick_callback(int jid, int event);
