@@ -48,6 +48,9 @@ private:
     float fov_ = 0.25*M_PI; // field of view in radians
 
     bool use_ortho_ = false;
+    float fixed_ortho_half_width_ = 5;
+    float fixed_ortho_half_height_ = 5;
+    bool use_ortho_fixed_size_ = false;
 
     enum Controls : int {
         DEFAULT, BLENDER
@@ -100,6 +103,15 @@ public:
 
     void orient_up(const Vec3& _up = UP);
 
+    void set_orthographic() {use_ortho_ = true;}
+    void set_perspective() {use_ortho_ = false;}
+    void set_fixed_orthographic_size(float _width, float _height) {
+        use_ortho_ = true;
+        use_ortho_fixed_size_ = true;
+        fixed_ortho_half_height_ = _height*0.5;
+        fixed_ortho_half_width_ = _width*0.5;
+    }
+
     struct Ray{Vec3 origin; Vec3 direction;};
 
     Ray get_ray(const ViewSize& _viewsize, const Vec2& _ndc) const;
@@ -118,7 +130,8 @@ public:
         fov_,
         use_ortho_,
         orbit_center_, orbit_distance_,
-        orientation_, controls_
+        orientation_, controls_,
+        fixed_ortho_half_width_, fixed_ortho_half_height_, use_ortho_fixed_size_
     );
 };
 

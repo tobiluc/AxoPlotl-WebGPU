@@ -76,8 +76,8 @@ Mat4x4 Camera::get_perspective_projection_matrix(const ViewSize &_viewport_size)
 Mat4x4 Camera::get_orthographic_projection_matrix(const ViewSize& _viewport_size) const
 {
     const float width_over_height = _viewport_size.aspect_ratio();
-    const float half_height = orbit_distance_ * std::tan(fov_ * 0.5f);
-    const float half_width = half_height * width_over_height;
+    const float half_height = use_ortho_fixed_size_? fixed_ortho_half_height_ : (orbit_distance_ * std::tan(fov_ * 0.5f));
+    const float half_width = use_ortho_fixed_size_? fixed_ortho_half_width_ : (half_height * width_over_height);
 
     // We need to use orthoRH_ZO (zero to one)
     // as that is the webgpu clipping space (compared to OpenGL -1 to 1)

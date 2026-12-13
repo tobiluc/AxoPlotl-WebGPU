@@ -235,9 +235,7 @@ bool Viewport::draw_ui(
 
     // Inject custom UI
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
-    for (const auto& callback : callbacks_) {
-        callback(draw_list, image_pos);
-    }
+    callback_(draw_list, image_pos);
 
     image_min_ = ImGui::GetItemRectMin();
     image_size_ = ImGui::GetItemRectSize();

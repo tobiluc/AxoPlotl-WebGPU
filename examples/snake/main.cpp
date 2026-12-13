@@ -12,46 +12,50 @@ int main()
 {
   using namespace AxoPlotl;
 
+  using Vec2i = glm::vec<2,int>;
+  constexpr int GAME_WIDTH = 16;
+  constexpr int GAME_HEIGHT = 12;
+  constexpr Vec2i MIN_POS = {-GAME_WIDTH/2, -GAME_HEIGHT/2};
+  constexpr Vec2i MAX_POS = {GAME_WIDTH/2-1, GAME_HEIGHT/2-1};
+  constexpr size_t MAX_SNAKE_SIZE = 1000;
+
   /// Note that AxoPlotl is not designed as a Game Engine.
   /// Nevertheless one can have some fun with it as demonstrated
   /// here with a simple Snake Game.
   class SnakeObject : public ObjectBase
   {
-    private:
-      using Vec2i = glm::vec<2,int>;
-      const size_t MAX_SIZE = 1000;
-      MeshHalfFaceRenderer renderer_;
+    public:
+      MeshHalfFaceRenderer f_renderer_;
       VolMeshBuffers buffers_;
       std::vector<Vec2i> parts_ = {{0,0}};
       Vec2i direction_ = {1,0};
       float dt_count_ = 0;
-      float move_time_ = 0.25f; // Seconds per move
+      float move_time_ = 0.2f; // Seconds per move
       Vec2i apple_ = {-4,0};
       bool render_apple_ = false;
+      enum State : int {PLAYING, VICTORY, GAMEOVER} state_ = State::PLAYING;
 
-    public:
     SnakeObject(Scene* _scene) :
       ObjectBase(_scene, "Snake", false),
-      renderer_(MAX_SIZE+1) // we want MAX_SIZE + 1 many draw calls for the single face
+      f_renderer_(MAX_SNAKE_SIZE+1) // we want MAX_SIZE + 1 many draw calls for the single face
     {}
     size_t size() const {return parts_.size();}
     Vec2i part(int _i) const {return parts_[_i];}
     void init() override {
-      VolMesh square;
-
       // Add a Face for the Snake which is rendered n times + 1 time for the apple
+      VolMesh square;
       square.add_face({
         square.add_vertex({0,0,0}),
         square.add_vertex({1,0,0}),
         square.add_vertex({1,1,0}),
         square.add_vertex({0,1,0})
       });
-
       buffers_.create_buffers(square, scene().app().render_context().device, VolMeshBuffers::Flag::INIT_FACE_BUFFERS);
-      renderer_.init(id(), scene().app().render_context(), buffers_.vertices_positions, buffers_.halffaces_indices, buffers_.halffaces_normals);
+      f_renderer_.init(id(), scene().app().render_context(), buffers_.vertices_positions, buffers_.halffaces_indices, buffers_.halffaces_normals);
 
-      scene().app().viewport().add_callback([&](ImDrawList* _drawlist, const ImVec2 _pos) {
-        std::string text = std::format("Score: {}", size());
+      // Add Viewport Callback to display current Score
+      scene().app().viewport().set_callback([&](ImDrawList* _drawlist, const ImVec2 _pos) {
+        std::string text = std::format("Controls: WASD\nScore: {}", size());
         _drawlist->AddText(
             _pos,
             IM_COL32(255, 255, 255, 255),
@@ -73,15 +77,15 @@ int main()
           .proj = _proj
         };
         // Render Snake
-        renderer_.ambient() = {0,1,0,1}; // green
+        f_renderer_.ambient() = {0,1,0,1}; // green
         for (int i = 0; i < parts_.size(); ++i) {
           mvp.model = glm::translate(Mat4x4(1), Vec3(parts_[i].x, parts_[i].y, 0.0f));
-          renderer_.render(_view_size, _render_pass, mvp);
+          f_renderer_.render(_view_size, _render_pass, mvp);
         }
         // Render Apple
-        renderer_.ambient() = {1,0,0,1}; // red
+        f_renderer_.ambient() = {1,0,0,1}; // red
         mvp.model = glm::translate(Mat4x4(1), Vec3(apple_.x, apple_.y, 0.0f));
-        renderer_.render(_view_size, _render_pass, mvp);
+        f_renderer_.render(_view_size, _render_pass, mvp);
     }
     void recompute_bounding_box() override {
       bbox_.reset();
@@ -91,49 +95,82 @@ int main()
     }
     void update(float _dt) override
     {
-      if (ImGui::IsKeyPressed(ImGuiKey_A)) {direction_ = {-1,0};}
-      else if (ImGui::IsKeyPressed(ImGuiKey_D)) {direction_ = {1,0};}
-      else if (ImGui::IsKeyPressed(ImGuiKey_S)) {direction_ = {0,-1};}
-      else if (ImGui::IsKeyPressed(ImGuiKey_W)) {direction_ = {0,1};}
+      switch (state_) {
+      case PLAYING:
+      {
+        Vec2i new_dir = direction_;
+        if (ImGui::IsKeyPressed(ImGuiKey_A)) {new_dir = {-1,0};}
+        else if (ImGui::IsKeyPressed(ImGuiKey_D)) {new_dir = {1,0};}
+        else if (ImGui::IsKeyPressed(ImGuiKey_S)) {new_dir = {0,-1};}
+        else if (ImGui::IsKeyPressed(ImGuiKey_W)) {new_dir = {0,1};}
+        if (new_dir != -direction_) {direction_ = new_dir;}
+        break;
+      }
+      case VICTORY:
+        break;
+      case GAMEOVER:
+        break;
+      }
     }
     void fixed_update(float _dt) override
     {
-      dt_count_ += _dt;
-      while (dt_count_ >= move_time_) {
-        dt_count_ -= move_time_;
+      switch (state_) {
+      case PLAYING:
+      {
+        dt_count_ += _dt;
+        while (dt_count_ >= move_time_) {
+          dt_count_ -= move_time_;
 
-        const bool ate_apple = (parts_[0] + direction_) == apple_;
+          const bool ate_apple = (parts_[0] + direction_) == apple_;
 
-        const auto old_tail = parts_.back();
+          const auto old_tail = parts_.back();
 
-        // Move body (from tail to head)
-        for (int i = static_cast<int>(parts_.size()) - 1; i >= 1; --i) {
-            parts_[i] = parts_[i - 1];
-        }
-
-        // Move head
-        parts_[0] += direction_;
-
-        // Grow
-        if (ate_apple && parts_.size() < MAX_SIZE) {
-            parts_.push_back(old_tail);
-
-            // Spawn new Apple
-            bool occupied;
-            do {
-                apple_.x = randomInt(-5, 5);
-                apple_.y = randomInt(-5, 5);
-                occupied = false;
-                for (const auto& part : parts_) {
-                    if (part == apple_) {
-                        occupied = true;
-                        break;
-                    }
-                }
-            } while (occupied);
+          // Move body (from tail to head)
+          for (int i = static_cast<int>(parts_.size()) - 1; i >= 1; --i) {
+              parts_[i] = parts_[i - 1];
           }
 
+          // Move head
+          parts_[0] += direction_;
+
+          // Loop around
+          if (parts_[0].x < MIN_POS.x) {parts_[0].x = MAX_POS.x;}
+          if (parts_[0].x > MAX_POS.x) {parts_[0].x = MIN_POS.x;}
+          if (parts_[0].y < MIN_POS.y) {parts_[0].y = MAX_POS.y;}
+          if (parts_[0].y > MAX_POS.y) {parts_[0].y = MIN_POS.y;}
+
+          // Dead?
+          for (int i = 1; i < parts_.size(); ++i) {
+            if (parts_[i] == parts_[0]) {
+              state_ = State::GAMEOVER;
+            }
+          }
+
+          // Grow
+          if (ate_apple && parts_.size() < MAX_SNAKE_SIZE) {
+              parts_.push_back(old_tail);
+
+              // Spawn new Apple
+              bool occupied;
+              do {
+                  apple_.x = randomInt(MIN_POS.x, MAX_POS.x);
+                  apple_.y = randomInt(MIN_POS.y, MAX_POS.y);
+                  occupied = false;
+                  for (const auto& part : parts_) {
+                      if (part == apple_) {
+                          occupied = true;
+                          break;
+                      }
+                  }
+              } while (occupied);
+            }
+        }
         trigger_scene_redraw();
+        break;
+      }
+      case VICTORY:
+      case GAMEOVER:
+        break;
       }
     }
   };
@@ -147,10 +184,8 @@ int main()
     }
     auto snake = AxoPlotl::AxoPlotl().scene().add_object<SnakeObject>();
     AxoPlotl::AxoPlotl().set_inspector_callback([&](Application* _app) {
+      ImGui::Text("Controls: WASD");
       ImGui::Text("Score: %zu", snake->size());
-      // for (int i = 0; i < snake->size(); ++i) {
-      //   ImGui::Text("%d: %d, %d", i, snake->part(i).x, snake->part(i).y);
-      // }
     });
 
     AxoPlotl::AxoPlotl().scene().settings.zoom_to_new_object = false;
@@ -158,6 +193,7 @@ int main()
     AxoPlotl::AxoPlotl().scene().settings.show_axis_cross = false;
 
     AxoPlotl::AxoPlotl().scene().camera().set_orbit_distance(30);
+    AxoPlotl::AxoPlotl().scene().camera().set_fixed_orthographic_size(GAME_WIDTH, GAME_HEIGHT);
     AxoPlotl::AxoPlotl().scene().camera().locked() = true;
     
     AxoPlotl::AxoPlotl().run();

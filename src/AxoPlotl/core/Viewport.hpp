@@ -15,7 +15,7 @@ class Viewport
     friend class AxoPlotl::Application;
 private:
     Application* app_;
-    std::vector<std::function<void(ImDrawList* _drawlist, const ImVec2 _pos)>> callbacks_;
+    std::function<void(ImDrawList* _drawlist, const ImVec2 _pos)> callback_;
 
 public:
     Viewport(Application* _app);
@@ -66,12 +66,8 @@ public:
     // Not the same as width/height as it might be scaled
     ImVec2 image_size() const { return image_size_; }
 
-    size_t add_callback(const std::function<void(ImDrawList* _drawlist, const ImVec2 _pos)>& _callback) {
-        callbacks_.push_back(_callback);
-        return callbacks_.size()-1lu;
-    }
-    void delete_callback(size_t _index) {
-        callbacks_.erase(callbacks_.begin()+_index);
+    void set_callback(const std::function<void(ImDrawList* _drawlist, const ImVec2 _pos)>& _callback) {
+        callback_ = _callback;
     }
 
 private:
