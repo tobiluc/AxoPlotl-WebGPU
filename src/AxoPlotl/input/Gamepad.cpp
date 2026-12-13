@@ -75,12 +75,19 @@ void GameController::update_mouse(GLFWwindow* window, int jid, float dt)
 
     if (!glfwGetGamepadState(jid, &state)) {return;}
 
-    // Left joystick
-    float x = state.axes[GLFW_GAMEPAD_AXIS_LEFT_X];
-    float y = state.axes[GLFW_GAMEPAD_AXIS_LEFT_Y];
-
     // Deadzone to prevent unwanted drift
     constexpr float deadzone = 0.15f;
+
+    // Right joystick for scroll
+    float x = state.axes[GLFW_GAMEPAD_AXIS_RIGHT_X];
+    float y = state.axes[GLFW_GAMEPAD_AXIS_RIGHT_Y];
+    if (std::max(std::abs(x),std::abs(y)) > deadzone) {
+        scroll_callback(window, x, y);
+    }
+
+    // Left joystick
+    x = state.axes[GLFW_GAMEPAD_AXIS_LEFT_X];
+    y = state.axes[GLFW_GAMEPAD_AXIS_LEFT_Y];
 
     if (std::abs(x) < deadzone) x = 0.0f;
     if (std::abs(y) < deadzone) y = 0.0f;
