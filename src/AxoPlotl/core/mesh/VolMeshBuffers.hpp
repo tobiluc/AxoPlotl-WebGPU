@@ -65,6 +65,8 @@ public:
         const wgpu::Device& _device,
         const Flags& _flags = default_flags);
 
+    void update_positions(const wgpu::Queue& _queue, const std::vector<Position>& _positions);
+
     VolMeshBits mesh_bits;
     BufferData<Position> vertices_positions;
     BufferData<Position> edges_centers;

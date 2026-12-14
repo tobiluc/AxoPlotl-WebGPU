@@ -5,6 +5,7 @@
 #include <AxoPlotl/tools/tools.hpp>
 #include <AxoPlotl/gui/fonts.hpp>
 #include <AxoPlotl/rendering/renderers/renderers.hpp>
+#include <AxoPlotl/io/file_access.hpp>
 
 namespace AxoPlotl
 {

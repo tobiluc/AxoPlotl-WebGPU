@@ -32,7 +32,6 @@ int main()
       float dt_count_ = 0;
       float move_time_ = 0.2f; // Seconds per move
       Vec2i apple_ = {-4,0};
-      bool render_apple_ = false;
       enum State : int {PLAYING, VICTORY, GAMEOVER} state_ = State::PLAYING;
 
     SnakeObject(Scene* _scene) :
@@ -70,7 +69,6 @@ int main()
         const Mat4x4& _view,
         const Mat4x4& _proj) override
     {
-      render_apple_ = !render_apple_;
         MVP mvp{
           .model = Mat4x4(1),
           .view = _view,

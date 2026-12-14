@@ -15,7 +15,8 @@ class Viewport
     friend class AxoPlotl::Application;
 private:
     Application* app_;
-    std::function<void(ImDrawList* _drawlist, const ImVec2 _pos)> callback_;
+    std::function<void(ImDrawList* _drawlist, const ImVec2 _pos)> callback_ =
+        [](ImDrawList* _drawlist, const ImVec2 _po){};
 
 public:
     Viewport(Application* _app);

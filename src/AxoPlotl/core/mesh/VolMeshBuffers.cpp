@@ -176,6 +176,17 @@ void VolMeshBuffers::create_buffers(
     mesh_bits.create_buffers(_device);
 
     this->initialized_ = true;
+    os << "Initialized Buffers.\n";
+}
+
+void VolMeshBuffers::update_positions(const wgpu::Queue& _queue, const std::vector<Position>& _positions)
+{
+    vertices_positions.data = _positions;
+    _queue.writeBuffer(
+        vertices_positions.buffer,
+        0,
+        vertices_positions.data.data(),
+        sizeof(vertices_positions.data));
 }
 
 }
